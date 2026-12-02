@@ -952,6 +952,7 @@ body.mapopen .jbtn{display:none}
       <div class="fld c3"><label for="fCli">Cliente</label><input id="fCli" list="dlCli" autocomplete="off" placeholder="Ex.: Petronas"></div>
       <div class="fld c3"><label for="fDest">Destino</label><input id="fDest" list="dlDest" autocomplete="off" placeholder="Ex.: Inovar"></div>
       <div class="fld"><label for="fSrv">Serviço / descrição</label><input id="fSrv" autocomplete="off" placeholder="Ex.: Troca da caçamba de RCC e poda"></div>
+      <div class="fld"><label for="fObs">Observações</label><textarea id="fObs" rows="2"></textarea></div>
       <div class="fld trajeto">
         <label><svg class="pin" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 1.8C8 1.8 4.8 5 4.8 9c0 5.4 6.2 12.2 6.9 12.9.2.2.5.2.6 0 .7-.7 6.9-7.5 6.9-12.9 0-4-3.2-7.2-7.2-7.2z" fill="#EA4335"/><circle cx="12" cy="9" r="2.7" fill="#7d1a12"/></svg> Trajeto <span class="hint" style="text-transform:none;letter-spacing:0;font-weight:500">— opcional, na ordem em que o caminhão passa</span></label>
         <div class="fromprev" id="fromPrev"></div>
@@ -992,7 +993,6 @@ body.mapopen .jbtn{display:none}
         </div>
         <div class="cancelnote" id="fCancelNote">A rota continua salva e aparece em vermelho na agenda. Para tirar de vez, use “Excluir”.</div>
       </div>
-      <div class="fld"><label for="fObs">Observações</label><textarea id="fObs" rows="2"></textarea></div>
       <div class="fld recwrap" id="fRecWrap">
         <label for="fFreq">↻ Repetir</label>
         <select id="fFreq">
@@ -4054,7 +4054,7 @@ $("#btnLogout").addEventListener("click",()=>{API.logout();location.reload()});
 /* ---------- atualização automática da tela ----------
    Ao abrir, confere se existe uma versão mais nova desta página no GitHub.
    Se existir, baixa e recarrega sozinha, sem precisar de Ctrl+Shift+R. */
-const VERSAO_TELA="9.16";
+const VERSAO_TELA="9.17";
 (async()=>{try{if(location.protocol!=="https:")return;
   const r=await fetch(location.pathname,{cache:"reload",credentials:"omit"});if(!r.ok)return;
   const m=(await r.text()).match(/const VERSAO_TELA="([^"]+)"/);
