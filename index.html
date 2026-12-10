@@ -562,6 +562,10 @@ svg.pin{flex:none;display:inline-block;vertical-align:-3px}
 .resbox{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px}
 .resrows{display:flex;flex-direction:column;gap:6px}
 .resrow{display:grid;grid-template-columns:1fr 190px 170px auto;gap:6px;align-items:center}
+.resrow .rcli{display:none}
+#fRes.multi .resrow{grid-template-columns:1fr 160px 120px 130px auto}
+#fRes.multi .resrow .rcli{display:block;font:inherit;font-size:13px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0}
+.fresli{margin-top:6px;color:#6a1b9a}
 .rwrap{position:relative;min-width:0}.fld .resrow .rwrap input{padding-right:34px}
 .rlist{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:30px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:14px;cursor:pointer}
 .rlist:hover{background:var(--hover,rgba(0,0,0,.06));color:var(--ink)}
@@ -577,7 +581,7 @@ svg.pin{flex:none;display:inline-block;vertical-align:-3px}
 .fld .resrow input{padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--surface);width:100%;min-width:0}
 .resrow .rm{border:0;background:transparent;color:var(--muted);width:28px;height:30px;border-radius:6px;font-size:15px}
 .resrow .rm:hover{background:var(--line-soft);color:var(--ink)}
-@media (max-width:640px){.resrow{grid-template-columns:1fr 1fr auto}.resrow .rtipo{grid-column:1/3}.resrow .rm{grid-row:1;grid-column:3}#fhExtras .resrow{grid-template-columns:1fr 90px auto}#fhExtras .resrow .rtipo{grid-column:auto}}
+@media (max-width:640px){#fRes.multi .resrow{grid-template-columns:1fr 1fr auto}#fRes.multi .resrow .rcli{grid-column:1/3}.resrow{grid-template-columns:1fr 1fr auto}.resrow .rtipo{grid-column:1/3}.resrow .rm{grid-row:1;grid-column:3}#fhExtras .resrow{grid-template-columns:1fr 90px auto}#fhExtras .resrow .rtipo{grid-column:auto}}
 .stop .sbtns a.smap{display:grid;place-items:center;width:26px;height:28px;padding:0;border-radius:6px}
 .stop .sbtns a.smap:hover{background:var(--line-soft)}
 .cancelnote{display:none;margin-top:6px;font-size:13px;color:var(--cancel);font-weight:600}
@@ -1048,6 +1052,7 @@ body.mapopen .jpanel{z-index:60}
         <div id="resLeg" hidden></div>
         <div class="resrows" id="fRes"></div>
         <div class="stopbtns"><button type="button" class="btn sm" id="addRes">＋ Resíduo</button><span class="hint">Coloque um por linha. A quantidade é opcional.</span></div>
+        <div class="hint fresli" id="fResCli" hidden>Este card tem mais de um cliente: escolha de quem é cada resíduo. Na planilha, cada cliente vira a sua própria linha.</div>
       </div>
       <div class="fld c3"><label for="fMot">Motorista</label><input id="fMot" list="dlMot" autocomplete="off"></div>
       <div class="fld docs" id="fDocs">
@@ -1667,7 +1672,8 @@ const classeLegenda=()=>'<div class="clegenda">'+["Classe I","Classe II A","Clas
 const resOne=x=>x.tipo+(x.classe?" – "+x.classe:"")+(x.qtd?" ("+x.qtd+")":"");
 function resText(list){return list.map(resOne).join("; ")}
 function cleanRes(r){
-  if(Array.isArray(r.residuos))return r.residuos.slice(0,12).map(x=>({tipo:String(x&&x.tipo||"").trim(),qtd:String(x&&x.qtd||"").trim(),classe:CLASSES.some(c=>c[0]&&c[0]===(x&&x.classe))?x.classe:""})).filter(x=>x.tipo);
+  if(Array.isArray(r.residuos))return r.residuos.slice(0,12).map(x=>{const o={tipo:String(x&&x.tipo||"").trim(),qtd:String(x&&x.qtd||"").trim(),classe:CLASSES.some(c=>c[0]&&c[0]===(x&&x.classe))?x.classe:""};
+    const cl=String(x&&x.cliente||"").trim().slice(0,80);if(cl)o.cliente=cl;return o}).filter(x=>x.tipo);
   return r.residuo?[{tipo:String(r.residuo),qtd:""}]:[];
 }
 function clean(r){
@@ -2125,13 +2131,22 @@ function fillMesModo(ds,modo){const sel=$("#fMesModo");if(!ds){sel.innerHTML="";
 /* ---------- vários tipos de resíduo ---------- */
 function resRow(x){const d=document.createElement("div");d.className="resrow";
   d.innerHTML='<div class="rwrap"><input class="rtipo" autocomplete="off" placeholder="Tipo de resíduo (ex.: Borra oleosa)" aria-label="Tipo de resíduo" role="combobox" aria-expanded="false" aria-autocomplete="list"><button type="button" class="rlist" tabindex="-1" title="Ver os resíduos cadastrados" aria-label="Ver os resíduos cadastrados">▾</button></div><select class="rclasse" aria-label="Classe do resíduo">'+CLASSES.map(c=>'<option value="'+c[0]+'" title="'+esc(classeTip(c[0]))+'">'+c[1]+'</option>').join("")+'</select><input class="rqtd" autocomplete="off" placeholder="Qtd. (ex.: 2 tambores)" aria-label="Quantidade"><button type="button" class="rm" title="Remover">✕</button>';
-  d.querySelector(".rtipo").value=x.tipo||"";d.querySelector(".rqtd").value=x.qtd||"";const sel=d.querySelector(".rclasse");sel.value=x.classe||"";sel.title=classeTip(sel.value);return d}
+  d.querySelector(".rtipo").value=x.tipo||"";d.querySelector(".rqtd").value=x.qtd||"";const sel=d.querySelector(".rclasse");sel.value=x.classe||"";sel.title=classeTip(sel.value);
+  const cs=document.createElement("select");cs.className="rcli";cs.setAttribute("aria-label","De qual cliente é este resíduo");cs.title="De qual cliente é este resíduo: cada cliente vira uma linha na planilha";cs.dataset.cli=x.cliente||"";
+  d.insertBefore(cs,d.querySelector(".rm"));return d}
+/* card com mais de um cliente (ex.: "Snef/Delrey"): cada resíduo diz de qual cliente é */
+function resCliSync(){const box=$("#fRes");if(!box)return;const ps=partesDestino($("#fCli").value);const multi=ps.length>1;box.classList.toggle("multi",multi);
+  const h=$("#fResCli");if(h)h.hidden=!multi;
+  [...box.querySelectorAll(".resrow")].forEach((row,i)=>{const sel=row.querySelector(".rcli");if(!sel)return;if(!multi){sel.innerHTML="";return}
+    const atual=sel.dataset.cli||sel.value;sel.innerHTML=ps.map(p=>'<option>'+esc(p)+'</option>').join("");
+    const k=norm(atual);const j=ps.findIndex(p=>norm(p)===k);sel.value=ps[j>=0?j:Math.min(i,ps.length-1)];sel.dataset.cli=sel.value})}
 const resCad=nome=>[...S.residuos].find(([,x])=>norm(x.nome)===norm(nome))||null;
-function setRes(list){const c=$("#fRes");c.innerHTML="";(list.length?list:[{tipo:"",qtd:""}]).forEach(x=>c.appendChild(resRow(x)))}
-function getRes(){return[...document.querySelectorAll("#fRes .resrow")].map(r=>({tipo:r.querySelector(".rtipo").value.trim(),qtd:r.querySelector(".rqtd").value.trim(),classe:r.querySelector(".rclasse").value})).filter(x=>x.tipo)}
+function setRes(list){const c=$("#fRes");c.innerHTML="";(list.length?list:[{tipo:"",qtd:""}]).forEach(x=>c.appendChild(resRow(x)));resCliSync()}
+function getRes(){const multi=$("#fRes").classList.contains("multi");return[...document.querySelectorAll("#fRes .resrow")].map(r=>{const o={tipo:r.querySelector(".rtipo").value.trim(),qtd:r.querySelector(".rqtd").value.trim(),classe:r.querySelector(".rclasse").value};
+  const cs=r.querySelector(".rcli");if(multi&&cs&&cs.value)o.cliente=cs.value;return o}).filter(x=>x.tipo)}
 /* ao escolher um resíduo do cadastro, a classe guardada vem junto */
 $("#fRes").addEventListener("input",e=>{if(!e.target.classList.contains("rtipo"))return;const row=e.target.closest(".resrow");const c=resCad(e.target.value.trim());const sel=row.querySelector(".rclasse");if(c&&c[1].classe&&(!sel.value||sel.dataset.auto)){sel.value=c[1].classe;sel.dataset.auto="1"}});
-$("#fRes").addEventListener("change",e=>{if(e.target.classList.contains("rclasse")){e.target.dataset.auto="";e.target.title=classeTip(e.target.value)}});
+$("#fRes").addEventListener("change",e=>{if(e.target.classList.contains("rclasse")){e.target.dataset.auto="";e.target.title=classeTip(e.target.value)}if(e.target.classList.contains("rcli"))e.target.dataset.cli=e.target.value});
 /* lista de resíduos cadastrados (abre na setinha ▾ ou ao digitar) */
 const RP={inp:null,i:-1,items:[]};
 function resOpts(q){const base=S.residuos.size?[...S.residuos.values()].map(x=>({nome:x.nome,classe:x.classe||""})):RES_DEF.map(n=>({nome:n,classe:""}));
@@ -2161,7 +2176,7 @@ $("#fRes").addEventListener("keydown",e=>{if(!e.target.classList.contains("rtipo
 $("#fRes").addEventListener("focusout",e=>{if(e.target.classList.contains("rtipo"))setTimeout(()=>{if(RP.inp===e.target&&document.activeElement!==e.target)resPopClose()},120)});
 document.addEventListener("scroll",e=>{if(RP.inp&&!(e.target&&e.target.id==="resPop"))resPopClose()},true);
 $("#resInfo").addEventListener("click",()=>{const b=$("#resLeg");b.hidden=!b.hidden;if(!b.innerHTML)b.innerHTML=classeLegenda()});
-$("#addRes").addEventListener("click",()=>{const r=resRow({});$("#fRes").appendChild(r);r.querySelector(".rtipo").focus()});
+$("#addRes").addEventListener("click",()=>{const r=resRow({});$("#fRes").appendChild(r);resCliSync();r.querySelector(".rtipo").focus()});
 $("#fRes").addEventListener("click",e=>{const b=e.target.closest(".rm");if(!b)return;const row=b.closest(".resrow");
   if(document.querySelectorAll("#fRes .resrow").length>1)row.remove();else{row.querySelector(".rtipo").value="";row.querySelector(".rqtd").value=""}updateFormState()});
 function scope(){return picked("#fScope")||"one"}
@@ -2320,7 +2335,7 @@ function sugCli(){const box=$("#fSug");if(!box)return;const cli=$("#fCli").value
   box.innerHTML=out.length?'<span>Sugestão:</span>'+out.slice(0,6).map(l=>'<button type="button" data-sug="'+esc(l.nome)+'" title="'+esc(l.endereco||"sem endereço")+'">＋ Coleta em '+esc(l.nome)+'</button>').join(""):""}
 $("#fSug").addEventListener("click",e=>{const b=e.target.closest("[data-sug]");if(!b)return;const l=localDe(b.dataset.sug);if(!l)return;inserirParada("Coleta",l.nome,l.endereco);updateFormState();sugCli()});
 $("#fDest").addEventListener("change",aplicarDestino);
-$("#fCli").addEventListener("input",sugCli);$("#fCli").addEventListener("change",sugCli);
+$("#fCli").addEventListener("input",()=>{sugCli();resCliSync()});$("#fCli").addEventListener("change",()=>{sugCli();resCliSync()});
 $("#addStop").addEventListener("click",()=>addStop({tipo:"Parada",local:"",endereco:""}));
 $("#addPatioStart").addEventListener("click",()=>{if(!S.patio){toast("Cadastre antes o endereço do Galpão em Cadastros → Locais");return}addStop({tipo:"Saída",local:"Galpão Trevo",endereco:S.patio},true)});
 $("#addPatioEnd").addEventListener("click",()=>{if(!S.patio){toast("Cadastre antes o endereço do Galpão em Cadastros → Locais");return}addStop({tipo:"Retorno",local:"Galpão Trevo",endereco:S.patio})});
@@ -3702,7 +3717,25 @@ $("#mpCarrega").addEventListener("click",e=>{if(e.target.closest("#mpTenta"))abr
 document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!MP.open||juliaAberta())return;e.preventDefault();if(MP.edit)mpEditFim(false);else fecharMapa()});
 /* ---------- Lançar na planilha de Logística: rotas concluídas → linhas no formato da aba "Logística" ---------- */
 const PLAN_PARC={"Baú":"Trevo 3/4","Poliguindaste":"Trevo"};
-const PLAN_COLS=["Contrato (Cliente)","Parceiro","Serviço","Tipo","Tamanho","Quantidade","Unidade de medida","Custo Realizado","Data Chegada","Data Saída","MTR","OBSERVAÇÃO"];
+/* aba "Logística" (dez/2026): A Uso Matheus · B Cliente · C Fornecedor · D Grupo de Serviço · E Resíduo · F Tamanho do Equipamento · G Quantidade · H Unidade de Medida ·
+   I Valor Custo Previsto · J Valor Custo Realizado · K Valor Final (fórmula = Previsto − Realizado) · L Data Chegada · M Data Saída · N Nº MTR · O OBSERVAÇÃO.
+   A cópia começa na coluna B. A coluna A (Uso Matheus) não é tocada; na K vai a mesma conta da planilha, para a fórmula não ser apagada. */
+const PLAN_COLS=["Cliente","Fornecedor","Grupo de Serviço","Resíduo","Tamanho do Equipamento","Quantidade","Unidade de Medida","Valor Custo Previsto (R$)","Valor Custo Realizado (R$)","Valor Final (R$)","Data Chegada","Data Saída","Nº MTR","OBSERVAÇÃO"];
+const PLAN_VF="=@I:I-@J:J";
+/* "12m³" → Tamanho; "2 caçambas de 5m³" → Tamanho 5m³, Quantidade 2, Unidade; "1200 litros" → 1200 Litros; texto livre fica na Quantidade */
+function planQtd(q){const o={tam:"",qtd:"",un:""};let s=String(q||"").replace(/\s+/g," ").trim();if(!s)return o;
+  const tm=s.match(/(\d+(?:[.,]\d+)?)\s*(m³|m3|mts?|metros?(?: c[uú]bicos?)?)(?![a-zà-ú0-9])/i);
+  if(tm){o.tam=tm[1].replace(".",",")+"m³";s=(s.slice(0,tm.index)+s.slice(tm.index+tm[0].length)).replace(/\s*\b(de|com|x)\s*$/i,"").replace(/^\s*(de|com|x)\b\s*/i,"").trim()}
+  if(!s)return o;
+  const m=s.match(/^(\d+(?:[.,]\d+)?)\s*([a-zà-ú.]+(?: [a-zà-ú]+)?)?$/i);
+  if(m){o.qtd=m[1];const u=norm(m[2]||"").replace(/\.$/,"");o.un=!u?"":/^(kg|kgs|quilos?|kilos?)$/.test(u)?"Kg":/^(t|ton|tons|toneladas?)$/.test(u)?"Tonelada":/^(l|lt|lts|litros?)$/.test(u)?"Litros":"Unidade"}
+  else o.qtd=s;
+  return o}
+/* card com 2+ clientes ("Snef/Delrey"): cada um vira a sua linha; o nome vem do cadastro de Clientes quando dá para saber qual é */
+function planClientes(r){const ps=partesDestino(r.cliente);if(ps.length<2)return[String(r.cliente||"").trim()];
+  const cad=[...S.clientes.values()].map(x=>x.nome).filter(Boolean);
+  return ps.map(p=>{const k=norm(p);const ex=cad.find(n=>norm(n)===k);if(ex)return ex;
+    const c=cad.filter(n=>{const m=norm(n);return k.length>=3&&(m.includes(k)||(m.length>=4&&k.includes(m)))});return c.length===1?c[0]:p})}
 var PL={map:null,t:0,pend:0,mostrar:false,sel:new Set(),copiados:null,erro:""};
 function planDesde(){try{return localStorage.getItem("planDesde")||"2026-11-16"}catch(e){return"2026-11-16"}}
 async function planCarregar(force){if(!force&&PL.map&&Date.now()-PL.t<60000)return PL.map;
@@ -3721,7 +3754,14 @@ const planData=ds=>{const d=parseIso(ds);return String(d.getDate()).padStart(2,"
 function planLinhas(r){const res=(r.residuos||[]).length?r.residuos:[{tipo:"",qtd:""}];const mt=mtrSplit(r.mtr);const dt=planData(r.data);
   const um=v=>String(v||"").replace(/\s*[\r\n]+\s*/g," · ").replace(/\s{2,}/g," ").trim();
   const obs=[um(r.servico),um(r.obs)].filter(Boolean).join(" | ");
-  return res.map((x,i)=>[r.cliente||"",PLAN_PARC[r.caminhao]||"Trevo",planServico(r),x.tipo||"","",x.qtd||"","","",dt,dt,mt.length===res.length?mt[i]:mt.join(" / "),obs])}
+  const brutos=partesDestino(r.cliente),cls=planClientes(r),multi=cls.length>1,sv=planServico(r),parc=PLAN_PARC[r.caminhao]||"Trevo";
+  const ci=(x,i)=>{if(!multi)return 0;const k=norm(x.cliente||"");const j=brutos.findIndex(p=>norm(p)===k);return j>=0?j:Math.min(i,cls.length-1)};
+  const ls=res.map((x,i)=>({x,i,c:ci(x,i)}));
+  if(multi)cls.forEach((c,j)=>{if(!ls.some(l=>l.c===j))ls.push({x:{tipo:"",qtd:""},i:-1,c:j})});
+  ls.sort((a,b)=>a.c-b.c);
+  return ls.map(({x,i,c})=>{const q=planQtd(x.qtd);
+    const m=i>=0&&mt.length===res.length?mt[i]:(multi&&mt.length===cls.length?mt[c]:mt.join(" / "));
+    return[multi?cls[c]:(r.cliente||""),parc,sv,x.tipo||"",q.tam,q.qtd,q.un,"","",PLAN_VF,dt,dt,m,obs]})}
 async function planListar(){const desde=planDesde(),hoje=iso(new Date());if(desde>hoje)return[];
   const g=await rotasPeriodo(desde,hoje);await planCarregar();
   return rotasComRepeticoes(g,desde,hoje).filter(([,r])=>eff(r)==="Concluído").map(([id,r])=>({id,r,k:planChave(id,r),m:planMarca(id,r)}))}
@@ -3738,18 +3778,20 @@ function planRender(){const L=(PL.L||[]).filter(x=>PL.mostrar||!x.m).sort((a,b)=
   if(PL.erro)h+='<div class="pldica">⚠ '+esc(PL.erro)+'</div>';
   if(!L.length)h+='<p class="audok">'+(pend?'':'Tudo lançado. 👍 ')+'Nenhuma rota concluída '+(PL.mostrar?'':'pendente ')+'neste período.</p>';
   L.forEach(x=>{const r=x.r,ln=planLinhas(r);const sem=!(r.residuos||[]).length,semM=!String(r.mtr||"").trim(),semC=!String(r.cliente||"").trim();
-    const est=x.m?(x.m.ign?'<span class="plok">não vai para a planilha</span>':'<span class="plok">✓ lançada '+esc(ddmm(new Date(x.m.em)))+'</span>'):'';
+    const semRes=partesDestino(r.cliente).length>1?[...new Set(ln.filter(l=>!l[3]).map(l=>l[0]))]:[];
+    const est=(semRes.length?'<span class="plwarn" title="Abra a rota e diga de quem é cada resíduo">sem resíduo: '+esc(semRes.join(", "))+'</span>':'')+(x.m?(x.m.ign?'<span class="plok">não vai para a planilha</span>':'<span class="plok">✓ lançada '+esc(ddmm(new Date(x.m.em)))+'</span>'):'');
     h+='<div class="plrota'+(x.m?(x.m.ign?" ign":" lanc"):"")+'"><div class="plh"><label><input type="checkbox" data-plk="'+esc(x.k)+'"'+(PL.sel.has(x.k)?" checked":"")+'> '+DAYN[parseIso(r.data).getDay()].slice(0,3)+' '+ddmm(parseIso(r.data))+' · <span class="pill '+truckCls(r.caminhao)+'">'+(r.caminhao==="Baú"?"Baú":"Poli")+'</span> '+esc(r.ini)+' · '+esc(r.cliente||r.servico||"Rota")+'</label>'+
+      (partesDestino(r.cliente).length>1?'<span class="plwarn" title="Cada cliente vira uma linha. Confira na rota de quem é cada resíduo.">'+partesDestino(r.cliente).length+' clientes: 1 linha para cada</span>':'')+
       (semC?'<span class="plwarn">sem cliente</span>':'')+(sem?'<span class="plwarn">sem resíduo</span>':'')+(semM?'<span class="plwarn">sem MTR</span>':'')+est+
       (x.m?'':'<button type="button" class="btn sm" data-plum="'+esc(x.k)+'" title="Copia só as linhas desta rota">'+ic("copy")+' Copiar só esta</button>')+'<button type="button" class="btn sm ghost" data-plopen="'+esc(x.id)+'">Abrir rota</button>'+
       (x.m?'<button type="button" class="btn sm ghost" data-plvolta="'+esc(x.k)+'">Voltar para pendente</button>':'<button type="button" class="btn sm ghost" data-plign="'+esc(x.k)+'" title="Ex.: borracharia, oficina, serviço interno">Não vai para a planilha</button>')+'</div>'+
-      '<div class="plwrap"><table class="pltab"><thead><tr>'+["Contrato","Parceiro","Serviço","Tipo","Qtd","Data","MTR","Observação"].map(c=>'<th>'+c+'</th>').join("")+'</tr></thead><tbody>'+
-      ln.map(l=>'<tr>'+[l[0],l[1],l[2],l[3],l[5],l[8],l[10],l[11]].map(v=>'<td'+(v?'':' class="vz"')+'>'+(v?esc(v):'—')+'</td>').join("")+'</tr>').join("")+'</tbody></table></div></div>'});
+      '<div class="plwrap"><table class="pltab"><thead><tr>'+["Cliente","Fornecedor","Grupo de Serviço","Resíduo","Tamanho","Qtd","Unidade","Data","Nº MTR","Observação"].map(c=>'<th>'+c+'</th>').join("")+'</tr></thead><tbody>'+
+      ln.map(l=>'<tr>'+[l[0],l[1],l[2],l[3],l[4],l[5],l[6],l[10],l[12],l[13]].map(v=>'<td'+(v?'':' class="vz"')+'>'+(v?esc(v):'—')+'</td>').join("")+'</tr>').join("")+'</tbody></table></div></div>'});
   const nsel=L.filter(x=>PL.sel.has(x.k)).length,nlin=L.filter(x=>PL.sel.has(x.k)).reduce((n,x)=>n+planLinhas(x.r).length,0);
-  h+='<div class="pldica" id="plDica"'+(PL.copiados?'':' hidden')+'><b>Copiado!</b> No Excel, aba <b>Logística</b>: clique na coluna <b>B (Contrato)</b> da primeira linha vazia e aperte <b>Ctrl + V</b>. Conferiu que colou? Clique em <b>Marcar como lançadas</b>.</div>';
+  h+='<div class="pldica" id="plDica"'+(PL.copiados?'':' hidden')+'><b>Copiado!</b> No Excel, aba <b>Logística</b>: clique na coluna <b>B (Cliente)</b> da primeira linha vazia e aperte <b>Ctrl + V</b>. A coluna A (Uso Matheus) fica como está e a K (Valor Final) recebe a mesma conta da planilha. Conferiu que colou? Clique em <b>Marcar como lançadas</b>.</div>';
   h+='<div class="plfoot"><button type="button" class="btn primary" id="plCopiar"'+(nsel?'':' disabled')+'>'+ic("copy")+' Copiar '+nlin+' linha'+(nlin===1?'':'s')+' ('+nsel+' rota'+(nsel===1?'':'s')+')</button>'+
     '<button type="button" class="btn" id="plMarcar"'+(PL.copiados&&PL.copiados.length?'':' disabled')+'>✓ Marcar como lançadas</button>'+
-    '<span class="hint">Parceiro: Baú = “Trevo 3/4”, Poli = “Trevo”. Uma linha por resíduo; Tamanho, Unidade e Custo ficam em branco, como na planilha. Corrija resíduo/MTR na própria rota antes de copiar.</span></div>';
+    '<span class="hint">Fornecedor: Baú = “Trevo 3/4”, Poli = “Trevo”. Uma linha por resíduo e por cliente. Tamanho, Quantidade e Unidade saem da quantidade do resíduo (ex.: “12m³”, “2 tambores”). Custos ficam em branco. Corrija resíduo/MTR na própria rota antes de copiar.</span></div>';
   $("#planBody").innerHTML=h}
 async function planGravar(k,r,obj){const body=Object.assign({data:r.data,contrato:r.cliente||"",caminhao:r.caminhao||"",em:new Date().toISOString(),ign:false},obj||{});
   await S.db.collection("planilha").doc(k).set(body);PL.map.set(k,body)}
@@ -3762,7 +3804,8 @@ $("#planBody").addEventListener("click",async e=>{const b=e.target.closest("butt
   if(b.id==="plTodas"){const V=(PL.L||[]).filter(x=>PL.mostrar||!x.m);const todas=V.every(x=>PL.sel.has(x.k));V.forEach(x=>todas?PL.sel.delete(x.k):PL.sel.add(x.k));PL.copiados=null;planRender();return}
   if(b.dataset.plum){PL.sel=new Set([b.dataset.plum]);}
   if(b.id==="plCopiar"||b.dataset.plum){const L=(PL.L||[]).filter(x=>PL.sel.has(x.k)&&(PL.mostrar||!x.m)).sort((a,c)=>(a.r.data+a.r.caminhao+a.r.ini).localeCompare(c.r.data+c.r.caminhao+c.r.ini));
-    const tsv=L.flatMap(x=>planLinhas(x.r)).map(l=>l.map(v=>String(v).replace(/[\t\r\n]+/g," ")).join("\t")).join("\r\n");
+    /* texto que começa com = + - @ viraria fórmula no Excel (ex.: "- levar bags"): ganha um espaço na frente. Só a coluna K vai como fórmula. */
+    const tsv=L.flatMap(x=>planLinhas(x.r)).map(l=>l.map((v,j)=>{v=String(v).replace(/[\t\r\n]+/g," ");return j!==9&&/^[=+\-@]/.test(v)?" "+v:v}).join("\t")).join("\r\n");
     try{await navigator.clipboard.writeText(tsv)}catch(x){const t=document.createElement("textarea");t.value=tsv;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}
     PL.copiados=L.map(x=>x.k);planRender();toast(L.flatMap(x=>planLinhas(x.r)).length+" linha(s) copiada(s)");return}
   if(b.id==="plMarcar"){if(!guard()||!PL.copiados)return;b.disabled=true;b.textContent="Marcando…";let n=0;
