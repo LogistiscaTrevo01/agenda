@@ -240,6 +240,9 @@ tr.cancel td:first-child{box-shadow:inset 4px 0 0 var(--cancel)}
 .choice.days button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .recsum{font-size:14px;color:var(--accent);font-weight:600}
 .ev .rec{font-weight:700;opacity:.8}
+.routelinkwrap .nosso{margin-left:6px}
+.fkm{display:block;margin-top:6px;font-size:13px;color:#6a1b9a;font-weight:600}
+.fkm:empty{display:none}
 .maplink{float:right;text-transform:none;letter-spacing:0;font:600 12px var(--f-body);color:var(--accent);text-decoration:none}
 .maplink:hover{text-decoration:underline}
 .maplink[hidden]{display:none}
@@ -1040,7 +1043,7 @@ body.mapopen .jpanel{z-index:60}
           <button type="button" class="btn sm" id="addPatioEnd">＋ Voltar ao Galpão Trevo</button>
         </div>
       </div>
-      <div class="fld routelinkwrap"><a class="btn maproute" id="lnkRoute" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 1.8C8 1.8 4.8 5 4.8 9c0 5.4 6.2 12.2 6.9 12.9.2.2.5.2.6 0 .7-.7 6.9-7.5 6.9-12.9 0-4-3.2-7.2-7.2-7.2z" fill="#EA4335"/><circle cx="12" cy="9" r="2.7" fill="#7d1a12"/></svg> Ver trajeto e tempo no Google Maps</a><span class="hint" id="routeHint"></span></div>
+      <div class="fld routelinkwrap"><a class="btn maproute" id="lnkRoute" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 1.8C8 1.8 4.8 5 4.8 9c0 5.4 6.2 12.2 6.9 12.9.2.2.5.2.6 0 .7-.7 6.9-7.5 6.9-12.9 0-4-3.2-7.2-7.2-7.2z" fill="#EA4335"/><circle cx="12" cy="9" r="2.7" fill="#7d1a12"/></svg> Ver trajeto e tempo no Google Maps</a><button type="button" class="btn maproute nosso" id="btnRotaMapa" title="Abre o mapa da agenda com estas paradas desenhadas pelas ruas, com km e tempo de cada trecho">🗺️ Ver no nosso mapa</button><span class="hint" id="routeHint"></span><span class="fkm" id="fKm" aria-live="polite"></span></div>
       <div class="fld resbox"><label><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 19H4.8a1.8 1.8 0 0 1-1.6-2.7L7.2 9.5"/><path d="M11 19h8.2a1.8 1.8 0 0 0 1.6-2.7l-1.3-2.1"/><path d="m14 16-3 3 3 3"/><path d="M8.3 13.6 7.2 9.5 3.1 10.6"/><path d="m9.3 5.8 1.1-1.9a1.8 1.8 0 0 1 3.1 0l3.9 6.8"/><path d="m13.4 9.6 4.1 1.1 1.1-4.1"/></svg> Tipos de resíduo <button type="button" class="infobtn" id="resInfo" title="O que é cada classe?">ⓘ Classes</button></label>
         <div id="resLeg" hidden></div>
         <div class="resrows" id="fRes"></div>
@@ -2223,6 +2226,7 @@ function updateFormState(){
   const lr=$("#lnkRoute");
   document.querySelectorAll("#fStops .stop").forEach((row,i)=>{row.querySelector(".sn").textContent=i+1;const a=row.querySelector(".smap");const v=row.querySelector(".send").value.trim();if(v){a.href=mapsSearch(v);a.style.visibility=""}else{a.removeAttribute("href");a.style.visibility="hidden"}});
   const pts=f.paradas.map(addrOf).filter(Boolean);const ro=mapsPath(pts,pts.length===1);
+  $("#btnRotaMapa").style.display=pts.length||f.paradas.some(p=>p.local)?"":"none";formKmAgenda(f);
   if(ro.url){lr.href=ro.url;lr.style.display="";$("#routeHint").textContent=pts.length===1?"Do lugar onde o celular estiver até a parada":"Trajeto com "+pts.length+" paradas; tempo e trânsito calculados pelo Maps"}
   else{lr.removeAttribute("href");lr.style.display="none";$("#routeHint").textContent=""}
   const fp=$("#fromPrev");const pv=(f.data&&f.ini&&!seriesMode())?prevRoute(f.data,f.caminhao,f.ini,E.id):null;
@@ -2418,6 +2422,7 @@ $("#mEnd").addEventListener("click",async()=>{
 });
 $("#mWa").addEventListener("click",()=>{if(!E)return;const f=formData();if(!f.data)return;
   const it=E.kind==="new"?null:Object.assign({id:E.id},f);openWA(f.data,f.caminhao,it)});
+$("#btnRotaMapa").addEventListener("click",()=>{const r=formRota();if(!r.paradas.length){toast("Coloque as paradas do trajeto primeiro");return}verRotaNoMapa(r)});
 $("#mDup").addEventListener("click",()=>{E={kind:"new",anexos:(E&&E.anexos||[]).slice(),newUploads:(E&&E.newUploads||[]).slice()};$("#mTitle").textContent="Nova rota (cópia)";$("#fAuto").checked=true;fillRec(null,$("#fData").value);applyMode();$("#fData").focus();toast("Ajuste a data e salve a cópia")});
 function openPatio(){$("#pEnd").value=S.patio;$("#scrim2").classList.add("open");$("#scrim2").setAttribute("aria-hidden","false");setTimeout(()=>$("#pEnd").focus(),30)}
 function closePatio(){$("#scrim2").classList.remove("open");$("#scrim2").setAttribute("aria-hidden","true")}
@@ -2429,7 +2434,7 @@ $("#undoBtn").addEventListener("click",doUndo);$("#undoClose").addEventListener(
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&S.undo&&!$("#scrim").classList.contains("open")&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"")){e.preventDefault();doUndo()}});
 $("#mClose").addEventListener("click",closeForm);$("#mCancel").addEventListener("click",closeForm);
 $("#scrim").addEventListener("pointerdown",e=>{if(e.target===$("#scrim"))closeForm()});
-document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("#scrim").classList.contains("open"))closeForm();if($("#scrim2").classList.contains("open"))closePatio()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape"||(typeof MP!=="undefined"&&MP.open))return;if($("#scrim").classList.contains("open"))closeForm();if($("#scrim2").classList.contains("open"))closePatio()});
 
 /* ---------- janelas auxiliares ---------- */
 function openModal(id){const m=$("#"+id);m.classList.add("open");m.setAttribute("aria-hidden","false")}
@@ -3596,12 +3601,23 @@ function mrGoogle(){const cs=MR.p.filter(mrTemC);if(!cs.length){toast("Adicione 
   const o=mapsPath(cs.map(p=>(+p.lat).toFixed(6)+","+(+p.lng).toFixed(6)),cs.length===1);if(!o.url)return;
   window.open(o.url,"_blank","noopener");if(o.cut)toast("O Google Maps abre no máximo 11 paradas: ficaram de fora "+o.cut+" parada(s) do meio")}
 function mrCriar(){const P=MR.p;if(!P.length){toast("Adicione paradas primeiro");return}
+  if($("#scrim").classList.contains("open")){toast("Há um card aberto sendo editado. Feche o mapa (✕) para voltar a ele; salve antes de criar outra rota.");return}
   const E2=mrEta(),ini=MR.saida||"07:20";let fim=E2.fim&&toMin(E2.fim)>toMin(ini)?E2.fim:hm(toMin(ini)+60);fim=hm(Math.min(23*60+55,Math.ceil(toMin(fim)/5)*5));
   const par=P.map(p=>({tipo:p.tipo,local:p.nome,endereco:p.end||(mrTemC(p)?(+p.lat).toFixed(6)+","+(+p.lng).toFixed(6):"")}));
   const cli=(P.find(p=>/^(Coleta|Troca de caçamba|Entrega)$/.test(p.tipo))||{}).nome||"";
   const des=[...new Set(P.filter(p=>p.tipo==="Descarte").map(p=>p.nome))].join(" / ");
   const dia=($("#mrDia")&&$("#mrDia").value)||MR.dia||iso(new Date());
   fecharMapa();openForm(null,{data:dia,caminhao:MR.cam,ini,fim,cliente:cli,destino:des,paradas:par});toast("Confira os dados e clique em Salvar")}
+function formRota(){const f=formData();return{data:f.data,caminhao:f.caminhao,ini:f.ini,cliente:f.cliente,servico:f.servico,paradas:getStops()}}
+var FKM={t:0,seq:0};
+function formKmAgenda(f){clearTimeout(FKM.t);const el=$("#fKm");if(!el)return;
+  const cs=(f.paradas||[]).map(p=>locCoord(p.local,p.endereco)).filter(Boolean);
+  if(cs.length<2){el.textContent="";return}
+  FKM.t=setTimeout(async()=>{const seq=++FKM.seq;el.textContent="Calculando km pelas ruas…";
+    try{const r=await rotaRuasTudo(cs.map(l=>({lat:+l.lat,lng:+l.lng,nome:l.nome})));if(seq!==FKM.seq)return;
+      const sem=(f.paradas||[]).filter(p=>(p.local||p.endereco)&&!locCoord(p.local,p.endereco)).length;
+      el.textContent="🛣️ Pelas ruas: "+mpFmt(r.km)+" km · "+fmtMin(r.min)+" dirigindo"+(sem?" (sem "+sem+" parada(s) que não estão no mapa)":"")}
+    catch(e){if(seq===FKM.seq)el.textContent=/Code\.gs/.test(rrErro(e))?"":rrErro(e)}},900)}
 async function verRotaNoMapa(r){const st=stopsOf(r).filter(p=>p.local||p.endereco);if(!st.length){toast("Esta rota não tem paradas");return}
   await abrirMapa();if(!MP.map)return;
   mrCarregar(st.map(p=>({tipo:p.tipo,local:p.local,endereco:p.endereco})),{cam:r.caminhao,dia:r.data,saida:r.ini,
@@ -3683,7 +3699,7 @@ $("#mpMapa").addEventListener("click",e=>{const b=e.target.closest("[data-mp]");
   if(b.dataset.mp==="corrigir"){const l=mpLocal(b.dataset.id);if(l)mpEditIni(l,false);return}
   if(b.dataset.mp==="rota"){const id=b.dataset.id;fecharMapa();openForm(id)}});
 $("#mpCarrega").addEventListener("click",e=>{if(e.target.closest("#mpTenta"))abrirMapa()});
-document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!MP.open||document.querySelector(".scrim.open")||juliaAberta())return;e.preventDefault();if(MP.edit)mpEditFim(false);else fecharMapa()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!MP.open||juliaAberta())return;e.preventDefault();if(MP.edit)mpEditFim(false);else fecharMapa()});
 /* ---------- Lançar na planilha de Logística: rotas concluídas → linhas no formato da aba "Logística" ---------- */
 const PLAN_PARC={"Baú":"Trevo 3/4","Poliguindaste":"Trevo"};
 const PLAN_COLS=["Contrato (Cliente)","Parceiro","Serviço","Tipo","Tamanho","Quantidade","Unidade de medida","Custo Realizado","Data Chegada","Data Saída","MTR","OBSERVAÇÃO"];
