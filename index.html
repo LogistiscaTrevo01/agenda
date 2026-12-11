@@ -321,6 +321,7 @@ body.colando .toast,body.colando .undobar{bottom:120px}
 .jpanel .iamsgs{flex:1;max-height:none;min-height:0}
 .jpanel .iamsg{max-width:96%;font-size:13.5px}
 .jpanel .iachips{gap:5px}.jpanel .iachips button{font-size:12px;padding:4px 9px}
+.iachips button.ibom{border-style:solid;background:var(--accent);color:#fff;font-weight:700}
 .jpanel .iaform textarea{min-height:42px;max-height:140px}
 .japr{margin-top:8px;border:1px dashed var(--accent);border-radius:10px;padding:8px 10px;background:color-mix(in srgb,var(--accent) 7%,transparent)}
 .japr.salvo{border-style:solid;border-color:#22c55e;background:color-mix(in srgb,#22c55e 10%,transparent)}.japr.ignorado{opacity:.55}
@@ -1403,6 +1404,7 @@ body.mapopen .jpanel{z-index:60}
     <button type="button" class="icon-btn" id="iaLimpa" title="Nova conversa" aria-label="Nova conversa">↺</button><button type="button" class="icon-btn jx" id="juliaFecha" aria-label="Fechar a Júlia">✕</button></header>
   <div class="iamsgs" id="iaMsgs" aria-live="polite"></div>
   <div class="iachips" id="iaChips">
+    <button type="button" class="ibom" data-bomdia="1">☀️ Bom dia, Júlia</button>
     <button type="button" data-p="Faça uma auditoria da semana: o que está errado, arriscado ou pode ser melhorado? Separe por prioridade.">Auditar a semana</button>
     <button type="button" data-p="Para hoje, sugira a melhor ordem das paradas de cada caminhão, com horários estimados.">Melhor ordem de hoje</button>
     <button type="button" data-p="Quais clientes ficam perto uns dos outros e poderiam ser atendidos na mesma rota? Monte grupos por região.">Clientes próximos</button>
@@ -3875,8 +3877,12 @@ async function ctxIA(pergunta,historico){
   const tb=performance.now();const pa=iso(addDays(hoje,-60)),pz=iso(addDays(hoje,14));
   const perP=querHist?rotasPeriodo(pa,pz).catch(e=>null):null;
   const conh=await carregarConh();const perRaw=perP?await perP:null;S.iaBuscaMs=Math.round(performance.now()-tb);
-  if(conh instanceof Map&&conh.size){L.push("","BASE DE CONHECIMENTO DA TREVO (regras por cliente e gerais):");
-    [...conh.values()].sort((a,b)=>(/geral|pop|regra|caminh/i.test(b.nome)?1:0)-(/geral|pop|regra|caminh/i.test(a.nome)?1:0)||a.nome.localeCompare(b.nome,"pt")).forEach(t=>{L.push("### "+t.nome);L.push(String(t.texto||"").trim())})}
+  if(conh instanceof Map&&conh.size){const man=[...conh.values()].filter(ehManual);
+    if(man.length){L.push("","MANUAL DA JÚLIA (índice; leia com consultar_manual): "+man.map(t=>t.nome.replace(MANUAL_RE,"").trim()).join(" | "));
+      const lim=n=>norm(String(n).replace(MANUAL_RE,"").replace(/^\s*cliente\s+/i,"")).trim();
+      man.filter(t=>{const k=lim(t.nome);return k.length>=3&&assunto.includes(k)}).slice(0,3).forEach(t=>{L.push("### "+t.nome);L.push(String(t.texto||"").trim().slice(0,6000))})}
+    L.push("","BASE DE CONHECIMENTO DA TREVO (regras por cliente e gerais):");
+    [...conh.values()].filter(t=>!ehManual(t)).sort((a,b)=>(/geral|pop|regra|caminh/i.test(b.nome)?1:0)-(/geral|pop|regra|caminh/i.test(a.nome)?1:0)||a.nome.localeCompare(b.nome,"pt")).forEach(t=>{L.push("### "+t.nome);L.push(String(t.texto||"").trim())})}
   L.push("",ctxSemana());
   {const tr=ctxTrechos();if(tr)L.push("",tr);const cm=ctxMapa();if(cm)L.push("",cm)}
   if(!querHist)return L.join("\n");
@@ -3931,7 +3937,7 @@ async function guardarAprendizado(a){const L=await carregarConh(true);if(!(L ins
   const body={nome:alvo?alvo[1].nome:a.topico,texto:(atual?atual+"\n":"")+linha,atualizado:new Date().toISOString()};
   if(body.texto.length>JLIM)throw new Error("O tópico "+body.nome+" ficou grande demais. Resuma ele em Cadastros → Júlia.");
   await S.db.collection("conhecimento").doc(id).set(body);L.set(id,body);S.conhT=Date.now();return body.nome}
-function iaRender(pensando){const box=$("#iaMsgs");box.innerHTML=(S.iaHist.length?"":'<div class="iamsg ia"><p>Oi! Eu sou a <b>Júlia</b>. Enxergo a semana que está na tela: rotas, repetições, endereços, distâncias e a auditoria.</p><p>Posso montar rotas, achar clientes próximos e apontar o que está errado. No mapa, eu vejo a rota que você está montando e desenho as minhas sugestões pelas ruas. Pergunte ou use um atalho abaixo.</p></div>')+S.iaHist.map(m=>'<div class="iamsg '+(m.role==="user"?"eu":"ia")+(m.erro?" erro":"")+'">'+(m.role==="user"?esc(m.texto).replace(/\n/g,"<br>"):mdHtml(m.texto))+(m.retry&&m===S.iaHist[S.iaHist.length-1]?'<p><button type="button" class="btn sm" data-iaretry>↻ Tentar de novo</button></p>':'')+apHtml(m,S.iaHist.indexOf(m))+rtHtml(m,S.iaHist.indexOf(m))+(m.role==="model"&&!m.erro?'<div class="jfb"><button type="button" data-fb="bom" data-i="'+S.iaHist.indexOf(m)+'" title="Resposta boa" aria-label="Resposta boa"'+(m.fb==="bom"?' class="on"':'')+'>👍</button><button type="button" data-fb="ruim" data-i="'+S.iaHist.indexOf(m)+'" title="Errou? Clique e ensine o certo" aria-label="Resposta ruim"'+(m.fb==="ruim"?' class="on"':'')+'>👎</button></div>':'')+'</div>').join("")+(pensando?'<div class="iathink">'+ic("sparkle")+(S.iaEtapa?' Júlia: '+esc(S.iaEtapa)+'… <span id="iaSeg">0</span> s':$("#iaPensar")&&$("#iaPensar").checked?' Júlia está pensando com calma… <span id="iaSeg">0</span> s':' Júlia está pensando… <span id="iaSeg">0</span> s')+'</div>':"");box.scrollTop=box.scrollHeight;
+function iaRender(pensando){const box=$("#iaMsgs");box.innerHTML=(S.iaHist.length?"":'<div class="iamsg ia"><p>Oi! Eu sou a <b>Júlia</b>. Enxergo a semana que está na tela: rotas, repetições, endereços, distâncias e a auditoria.</p><p>Conheço cada cliente pelo histórico de 12 meses, o POP, as Regras de Ouro e o manual de resíduos e parceiros. Calculo rotas pelas ruas, digo se um encaixe vale a pena e aviso o que está pendente. Pergunte ou use um atalho abaixo.</p>'+(bomDiaPendente()?'<p><button type="button" class="btn sm primary" data-bomdia="1">☀️ Ver o resumo de hoje</button></p>':'')+'</div>')+S.iaHist.map(m=>'<div class="iamsg '+(m.role==="user"?"eu":"ia")+(m.erro?" erro":"")+'">'+(m.role==="user"?esc(m.texto).replace(/\n/g,"<br>"):mdHtml(m.texto))+(m.retry&&m===S.iaHist[S.iaHist.length-1]?'<p><button type="button" class="btn sm" data-iaretry>↻ Tentar de novo</button></p>':'')+apHtml(m,S.iaHist.indexOf(m))+rtHtml(m,S.iaHist.indexOf(m))+(m.role==="model"&&!m.erro?'<div class="jfb"><button type="button" data-fb="bom" data-i="'+S.iaHist.indexOf(m)+'" title="Resposta boa" aria-label="Resposta boa"'+(m.fb==="bom"?' class="on"':'')+'>👍</button><button type="button" data-fb="ruim" data-i="'+S.iaHist.indexOf(m)+'" title="Errou? Clique e ensine o certo" aria-label="Resposta ruim"'+(m.fb==="ruim"?' class="on"':'')+'>👎</button></div>':'')+'</div>').join("")+(pensando?'<div class="iathink">'+ic("sparkle")+(S.iaEtapa?' Júlia: '+esc(S.iaEtapa)+'… <span id="iaSeg">0</span> s':$("#iaPensar")&&$("#iaPensar").checked?' Júlia está pensando com calma… <span id="iaSeg">0</span> s':' Júlia está pensando… <span id="iaSeg">0</span> s')+'</div>':"");box.scrollTop=box.scrollHeight;
   clearInterval(S.iaTimer);if(pensando){const t0=S.iaT0||Date.now();const e0=$("#iaSeg");if(e0)e0.textContent=Math.round((Date.now()-t0)/1000);S.iaTimer=setInterval(()=>{const e=$("#iaSeg");if(e)e.textContent=Math.round((Date.now()-t0)/1000);else clearInterval(S.iaTimer)},1000)}}
 /* ---------- Júlia com ferramentas: ela consulta a agenda e o mapa enquanto pensa ---------- */
 const IA_PRAZO_AGENTE=150000, IA_MAX_PASSOS=5;
@@ -3998,6 +4004,94 @@ async function jfMapa(a,ctx){const ps=(Array.isArray(a.paradas)?a.paradas:[]).ma
 const JF={calcular_trajeto:["🛣️ calculando o trajeto pelas ruas",jfTrajeto],otimizar_ordem:["🔀 testando a melhor ordem",jfOtimiza],ver_agenda:["📅 olhando a agenda",jfAgenda],comparar_cenarios:["⚖️ comparando os cenários",jfCompara],mostrar_no_mapa:["🗺️ preparando o desenho no mapa",jfMapa]};
 async function juliaFerramenta(c,ctx){const f=JF[c.nome];if(!f)return{erro:"Ferramenta desconhecida: "+c.nome};
   try{return await f[1](c.args||{},ctx)}catch(e){return{erro:rrErro(e)}}}
+/* ---------- Júlia funcionária: histórico completo, fichas de clientes, manual e pendências ---------- */
+const MANUAL_RE=/^manual\s*·/i;
+const ehManual=t=>!!(t&&(t.manual||MANUAL_RE.test(String(t.nome||""))));
+async function jfHistorico(){const hj=new Date();const a=iso(addDays(hj,-365)),z=iso(addDays(hj,60)),k=a+"|"+z;
+  if(S.jfHist&&S.jfHist.k===k&&Date.now()-S.jfHist.t<300000)return S.jfHist.L;
+  const g=await S.col.where("data",">=",a).where("data","<=",z).get();const raw=g.docs.filter(d=>d.exists).map(d=>[d.id,clean(d.data())]);
+  const L=rotasComRepeticoes(raw,a,z).map(([id,r])=>Object.assign({id},r));S.jfHist={k,t:Date.now(),L};return L}
+function jfCampos(r){return[r.cliente,r.servico,...stopsOf(r).map(p=>p.local)].filter(Boolean).map(norm)}
+function jfCasa(r,alvo){const a=norm(alvo).trim();if(!a)return true;return jfCampos(r).some(c=>c.includes(a)||(c.length>=4&&a.includes(c)))}
+/* primeiro pelo nome do cliente da rota; só se não achar nada, pelas paradas */
+function jfDoCliente(L,alvo){const a=norm(alvo).trim();if(!a)return L;const cli=r=>String(r.cliente||"").split(/\s*(?:\/|\+|,|;)\s*/).map(norm).filter(Boolean);
+  const R=L.filter(r=>cli(r).some(c=>c.includes(a)||(c.length>=4&&a.includes(c))));return R.length?R:L.filter(r=>jfCasa(r,alvo))}
+function jfLinha(r){return{data:r.data,dia:DAYN[parseIso(r.data).getDay()].slice(0,3),caminhao:r.caminhao,inicio:r.ini,fim:r.fim,cliente:r.cliente||"",servico:r.servico||"",destino:r.destino||"",residuos:resText(r.residuos||[])||r.residuo||"",status:eff(r),repete:!!r.serie}}
+const jfConta=(arr)=>{const m={};arr.filter(Boolean).forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+const jfTop=(arr,n)=>jfConta(arr).slice(0,n).map(([k,v])=>k+" ("+v+")");
+function jfMediana(a){if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y);const m=s.length>>1;return s.length%2?s[m]:Math.round((s[m-1]+s[m])/2)}
+const jfDias=(a,b)=>Math.round((parseIso(b)-parseIso(a))/864e5);
+function jfTopicos(alvo,soManual){const L=S.conh instanceof Map?[...S.conh.values()]:[];const a=norm(alvo).trim();if(!a)return[];
+  const nomeLimpo=t=>norm(String(t.nome||"").replace(MANUAL_RE,"").replace(/^\s*cliente\s+/i,"")).trim();
+  let r=L.filter(t=>(!soManual||ehManual(t))&&(nomeLimpo(t).includes(a)||(nomeLimpo(t).length>=4&&a.includes(nomeLimpo(t)))));
+  if(!r.length){const ws=a.split(/\s+/).filter(w=>w.length>=4);if(ws.length)r=L.filter(t=>(!soManual||ehManual(t))&&ws.every(w=>norm(t.nome+" "+t.texto).includes(w)))}
+  return r.slice(0,3)}
+async function jfCliente(a){const alvo=String(a.cliente||"").trim();if(!alvo)return{erro:"Diga o nome do cliente."};
+  const [L,c0]=await Promise.all([jfHistorico(),carregarConh()]);if(c0 instanceof Map&&![...c0.values()].some(ehManual))await carregarConh(true);const hj=iso(new Date());
+  const R=jfDoCliente(L,alvo);const man=jfTopicos(alvo,true).map(t=>({topico:t.nome,texto:String(t.texto||"").slice(0,3500)}));
+  const base=jfTopicos(alvo,false).filter(t=>!ehManual(t)).map(t=>({topico:t.nome,texto:String(t.texto||"").slice(0,2500)}));
+  const reps=[...S.series.values()].filter(s=>!(seriesEnd(s)&&seriesEnd(s)<hj)&&[s.cliente,s.servico].some(c=>c&&(norm(c).includes(norm(alvo))||norm(alvo).includes(norm(c))))).map(s=>s.caminhao+" · "+recSummary(s)+" · "+(s.ini||"")+"–"+(s.fim||"")+" · "+(s.servico||""));
+  if(!R.length)return{cliente:alvo,rotas_encontradas:0,obs:"Nenhuma rota com esse nome nos últimos 12 meses nem nos próximos 60 dias.",repeticoes:reps,manual:man,base_conhecimento:base};
+  const pas=R.filter(r=>r.data<=hj),fut=R.filter(r=>r.data>hj);const datas=[...new Set(pas.map(r=>r.data))].sort();
+  const rec=datas.filter(d=>d>=iso(addDays(new Date(),-180)));const gaps=[];for(let i=1;i<rec.length;i++)gaps.push(jfDias(rec[i-1],rec[i]));
+  const nomes=jfConta(R.map(r=>r.cliente)).slice(0,3).map(x=>x[0]);const ult=pas[pas.length-1];
+  const meses={};pas.forEach(r=>{const m=r.data.slice(0,7);meses[m]=(meses[m]||0)+1});
+  const dur=pas.map(r=>toMin(r.fim)-toMin(r.ini)).filter(x=>x>0&&x<900);
+  return{cliente:alvo,nomes_na_agenda:nomes,rotas_ultimos_12_meses:pas.length,dias_com_rota:datas.length,
+    ultima:ult?jfLinha(ult):null,dias_desde_a_ultima:ult?jfDias(ult.data,hj):null,
+    proximas:fut.slice(0,6).map(jfLinha),intervalo_tipico_dias:gaps.length?jfMediana(gaps):null,
+    dias_da_semana:jfTop(pas.map(r=>DAYN[parseIso(r.data).getDay()].slice(0,3)),7),horario_de_inicio_comum:jfTop(pas.map(r=>r.ini),3),
+    duracao_media_min:dur.length?Math.round(dur.reduce((s,x)=>s+x,0)/dur.length):null,caminhoes:jfTop(pas.map(r=>r.caminhao),2),
+    servicos:jfTop(pas.map(r=>r.servico),6),destinos:jfTop(pas.flatMap(r=>partesDestino(r.destino)),6),
+    residuos:jfTop(pas.flatMap(r=>(r.residuos||[]).map(x=>x.tipo)),8),paradas_comuns:jfTop(pas.flatMap(r=>stopsOf(r).map(p=>p.tipo+": "+(p.local||"?"))),6),
+    rotas_por_mes:Object.entries(meses).slice(-6).map(([m,n])=>m+": "+n),repeticoes:reps,manual:man,base_conhecimento:base}}
+async function jfBusca(a){const L=await jfHistorico();const hj=new Date();const de=jfData(a.de)||iso(addDays(hj,-30)),ate=jfData(a.ate)||iso(addDays(hj,30));
+  const n=v=>norm(String(v||"")).trim();
+  const R=jfDoCliente(L,a.cliente||"").filter(r=>r.data>=de&&r.data<=ate&&(!n(a.caminhao)||n(r.caminhao).includes(n(a.caminhao).slice(0,4)))&&(!n(a.destino)||n(r.destino).includes(n(a.destino)))
+    &&(!n(a.residuo)||n(resText(r.residuos||[])+" "+(r.residuo||"")).includes(n(a.residuo)))&&(!n(a.servico)||n(r.servico).includes(n(a.servico)))&&(!n(a.status)||n(eff(r)).includes(n(a.status).slice(0,5))));
+  const lista=R.slice(-60).reverse().map(jfLinha);
+  return{periodo:de+" a "+ate,total:R.length,por_cliente:jfTop(R.map(r=>r.cliente||r.servico),10),por_destino:jfTop(R.flatMap(r=>partesDestino(r.destino)),8),por_caminhao:jfTop(R.map(r=>r.caminhao),2),
+    rotas:lista,obs:R.length>60?"Mostrando as 60 mais recentes.":undefined}}
+async function jfAtrasados(){const L=await jfHistorico();const hj=iso(new Date());const ini=iso(addDays(new Date(),-180));const G=new Map();
+  L.forEach(r=>{const k=String(r.cliente||"").trim();if(!k)return;const o=G.get(k)||{pas:new Set(),prox:null};if(r.data<=hj){if(r.data>=ini)o.pas.add(r.data)}else if(!o.prox||r.data<o.prox.data)o.prox=r;G.set(k,o)});
+  const atr=[],vence=[];
+  for(const[k,o]of G){const d=[...o.pas].sort();if(d.length<3)continue;const g=[];for(let i=1;i<d.length;i++)g.push(jfDias(d[i-1],d[i]));const med=jfMediana(g);if(!med||med>60)continue;
+    const desde=jfDias(d[d.length-1],hj);const it={cliente:k,ultima:d[d.length-1],dias_desde:desde,ritmo_dias:med,proxima:o.prox?o.prox.data+" "+o.prox.ini+" "+o.prox.caminhao:"nada agendado"};
+    if(o.prox){const ate=jfDias(hj,o.prox.data);if(desde+ate>med*1.6+2)vence.push(Object.assign(it,{obs:"próxima coleta bem depois do ritmo de costume"}));continue}
+    if(desde>med*1.3+1)atr.push(Object.assign(it,{atraso_dias:desde-med}));else if(desde>=med-2)vence.push(Object.assign(it,{obs:"vence em "+Math.max(0,med-desde)+" dia(s)"}))}
+  atr.sort((a,b)=>b.atraso_dias-a.atraso_dias);
+  return{atrasados:atr.slice(0,15),vencendo:vence.slice(0,10),regra:"Ritmo = intervalo típico entre coletas nos últimos 180 dias (clientes com 3+ coletas). Sob demanda pode ser normal: confirme com o cliente antes de agendar."}}
+async function jfManual(a){let c=await carregarConh();if(c instanceof Map&&![...c.values()].some(ehManual))await carregarConh(true);const T=jfTopicos(a.assunto||"",false);
+  const L=S.conh instanceof Map?[...S.conh.values()]:[];
+  if(!T.length)return{erro:"Não achei esse assunto.",topicos_do_manual:L.filter(ehManual).map(t=>t.nome)};
+  let tot=0;return{trechos:T.map(t=>{const x=String(t.texto||"").slice(0,Math.max(800,7000-tot));tot+=x.length;return{topico:t.nome,texto:x}})}}
+async function jfPendencias(a){const ds=jfData(a.data||"hoje");if(!ds)return{erro:"Data não entendida."};
+  const amanha=iso(addDays(parseIso(ds),1)),ontem=iso(addDays(parseIso(ds),-1));
+  const [hoje,am,on]=await Promise.all([jfRotasDoDia(ds),jfRotasDoDia(amanha),jfRotasDoDia(ontem)]);
+  const at=x=>x.filter(active);const rot=r=>r.ini+"–"+r.fim+" · "+r.caminhao+" · "+(r.cliente||r.servico||"-");
+  const temColeta=r=>stopsOf(r).some(p=>/coleta|troca/i.test(p.tipo||""))||(r.residuos||[]).length>0;
+  const P={data:ds,rotas_do_dia:at(hoje).length,sem_motorista:[],coleta_sem_mtr:[],parada_sem_endereco:[],conflitos:[],primeira_saida:[],ontem_nao_concluidas:[],amanha:{}};
+  at(hoje).forEach(r=>{if(!String(r.motorista||"").trim())P.sem_motorista.push(rot(r));if(temColeta(r)&&!String(r.mtr||"").trim())P.coleta_sem_mtr.push(rot(r));
+    const se=stopsOf(r).filter(p=>!p.endereco);if(se.length)P.parada_sem_endereco.push(rot(r)+": "+se.map(p=>p.local||p.tipo).join(", "))});
+  ["Baú","Poliguindaste"].forEach(t=>{const x=at(hoje).filter(r=>r.caminhao===t).sort((p,q)=>toMin(p.ini)-toMin(q.ini));
+    for(let i=1;i<x.length;i++)if(toMin(x[i].ini)<toMin(x[i-1].fim))P.conflitos.push(rot(x[i-1])+" × "+rot(x[i]));
+    if(x.length)P.primeira_saida.push(t+": primeira rota "+x[0].ini+(toMin(x[0].ini)>toMin("07:20")?" (regra: sair do galpão antes das 07:20; confira se a saída está certa)":""))});
+  at(on).forEach(r=>{const e=eff(r);if(!/conclu/i.test(e))P.ontem_nao_concluidas.push(rot(r)+" · status: "+e)});
+  const A=at(am);P.amanha={data:amanha,rotas:A.length,sem_motorista:A.filter(r=>!String(r.motorista||"").trim()).map(rot),coleta_sem_mtr:A.filter(r=>temColeta(r)&&!String(r.mtr||"").trim()).map(rot),
+    lembrete:"Até o fim do dia o motorista precisa saber a rota de amanhã e ter os MTRs em mãos."};
+  P.obs="Coleta sem MTR: alguns clientes não usam MTR ou ele é emitido na hora (ver Manual/Base). Os nomes de motorista e números de MTR não são enviados para a IA, só se existem.";
+  return P}
+Object.assign(JF,{ver_cliente:["🗂️ abrindo a ficha do cliente",jfCliente],buscar_historico:["🕘 procurando no histórico",jfBusca],clientes_atrasados:["⏰ conferindo clientes sem coleta",jfAtrasados],consultar_manual:["📘 lendo o manual",jfManual],pendencias:["✅ conferindo pendências",jfPendencias]});
+/* contexto resumido: vai para as IAs reserva (Gemma/Groq), que aceitam pouco texto */
+async function ctxCurto(pergunta){const hj=new Date(),ds=iso(hj),am=iso(addDays(hj,1));const L=["Hoje: "+DAYN[hj.getDay()]+" "+ddmmyy(ds)+"."];
+  const lin=r=>"- "+r.data.slice(8,10)+"/"+r.data.slice(5,7)+" "+r.caminhao+" "+r.ini+"–"+r.fim+" · "+(r.cliente||"-")+" · "+(r.servico||"-")+" · destino: "+(r.destino||"-")+" · "+stopsOf(r).map(p=>p.tipo+" "+(p.local||"?")).join(" > ")+" · "+eff(r);
+  const extra=[...String(pergunta||"").matchAll(/\b(\d{1,2})[\/.](\d{1,2})\b/g)].map(m=>jfData(m[0])).filter(Boolean).slice(0,2);
+  for(const d of [ds,am,...extra.filter(x=>x!==ds&&x!==am)]){try{const rs=(await jfRotasDoDia(d)).filter(active);L.push("","ROTAS "+ddmmyy(d)+" ("+rs.length+"):",...rs.map(lin))}catch(e){}}
+  const conh=await carregarConh();if(conh instanceof Map){const a=norm(pergunta);
+    const gerais=[...conh.values()].filter(t=>!ehManual(t)&&/geral|regra|pop/i.test(t.nome));gerais.forEach(t=>L.push("","REGRAS · "+t.nome+":",String(t.texto||"").slice(0,1800)));
+    [...conh.values()].filter(t=>{const n=norm(String(t.nome).replace(MANUAL_RE,"").replace(/^\s*cliente\s+/i,"")).trim();return n.length>=3&&a.includes(n)}).slice(0,2).forEach(t=>L.push("",t.nome+":",String(t.texto||"").slice(0,2200)))}
+  L.push("","LUGARES CADASTRADOS: "+[...S.locais.values()].map(l=>l.nome).sort().join(", ").slice(0,2500));
+  return L.join("\n").slice(0,13500)}
 async function iaEnviar(txt){txt=String(txt||"").trim();if(!txt||S.iaBusy)return;if(!guard())return;S.iaBusy=true;$("#iaGo").disabled=true;
   const hist=S.iaHist.filter(m=>!m.erro).slice(-8).map(m=>({role:m.role,texto:m.texto}));S.iaHist.push({role:"user",texto:txt});$("#iaTxt").value="";iaRender(true);
   S.iaUlt=txt;
@@ -4007,14 +4101,14 @@ async function iaEnviar(txt){txt=String(txt||"").trim();if(!txt||S.iaBusy)return
     timer=setTimeout(()=>{expirou=true;reject(new Error("O prazo terminou ao "+etapa+". Tente de novo."))},IA_PRAZO_AGENTE);
   });
   try{
-    const ctx=await Promise.race([ctxIA(txt,hist),prazo]);
+    const [ctx,ctxC]=await Promise.race([Promise.all([ctxIA(txt,hist),ctxCurto(txt).catch(e=>"")]),prazo]);
     const contextoMs=Date.now()-t0;
     if(contextoMs>=IA_PRAZO_MS)throw new Error("O prazo terminou ao preparar os dados da agenda.");
     console.info("Júlia",{id,etapa:"contexto",ms:contextoMs,buscaMs:S.iaBuscaMs||0,montagemMs:Math.max(0,contextoMs-(S.iaBuscaMs||0)),caracteres:ctx.length});
     etapa="aguardar a resposta do servidor";
     const fctx={rotas:[]},passos=[],usadas=[];let r,modelo="";
     for(let n=0;;n++){const ultimo=n>=IA_MAX_PASSOS;
-      const args=[{pergunta:txt,contexto:ctx,historico:hist,modo,id,contextoMs,buscaMs:S.iaBuscaMs||0,restanteMs:IA_PRAZO_AGENTE-(Date.now()-t0),ferramentas:true,passo:n,passos,modelo,ultimo}];
+      const args=[{pergunta:txt,contexto:ctx,historico:hist,modo,id,contextoMs,buscaMs:S.iaBuscaMs||0,restanteMs:IA_PRAZO_AGENTE-(Date.now()-t0),ferramentas:true,passo:n,passos,modelo,ultimo,contextoCurto:ctxC}];
       r=await Promise.race([API.call("apiIA",args),prazo]);
       if(!r||!Array.isArray(r.chamadas)||!r.chamadas.length||!r.bruto)break;
       if(ultimo){r.texto="Fiz várias consultas e não cheguei a uma resposta final. Pergunte de novo de forma mais direta (ex.: uma rota ou um dia por vez).";break}
@@ -4024,15 +4118,16 @@ async function iaEnviar(txt){txt=String(txt||"").trim();if(!txt||S.iaBusy)return
         const fr={name:c.nome,response:out&&typeof out==="object"&&!Array.isArray(out)?out:{resultado:out}};if(c.id)fr.id=c.id;resp.push({functionResponse:fr})}
       passos.push({role:"user",parts:resp});S.iaEtapa="pensando com os resultados";iaRender(true);etapa="aguardar a resposta do servidor"}
     const ap=[],rotas=fctx.rotas.slice(0,3);const limpo=String(r.texto||"").replace(/\[\[\s*ROTA\s*:\s*([^|\]]*?)\s*\|\s*([^\]]+?)\s*\]\]/gi,(m,t,x)=>{const ps=x.split(/\s*>\s*/).map(v=>v.trim()).filter(Boolean);const tt=t.trim()||"Rota sugerida";if(rotas.length<3&&ps.length&&!rotas.some(x=>x.titulo===tt))rotas.push({titulo:tt,paradas:ps.slice(0,25)});return""}).replace(/\[\[\s*APRENDER\s*:\s*([^|\]]+?)\s*\|\s*([^\]]+?)\s*\]\]/gi,(m,t,x)=>{if(ap.length<3)ap.push({topico:t.trim(),texto:x.trim(),estado:""});return""}).replace(/\n{3,}/g,"\n\n").trim();
-    console.info("Júlia",{id,etapa:"resposta",ms:Date.now()-t0,modelo:r.modelo});S.iaHist.push({role:"model",texto:limpo||(rotas.length?"Montei a rota abaixo.":"Anotado."),aprender:ap,rotas});$("#iaInfo").textContent=(r.modo==="pensar"?"🧠 ":"")+"Respondeu em "+Math.round((Date.now()-t0)/1000)+" s"+(usadas.length?" · fez "+usadas.length+" consulta"+(usadas.length>1?"s":"")+" (rotas pelas ruas/agenda)":"")+" · "+r.usadasHoje+" de "+r.limite+" perguntas hoje · ela só sugere"}
+    console.info("Júlia",{id,etapa:"resposta",ms:Date.now()-t0,modelo:r.modelo});S.iaHist.push({role:"model",texto:limpo||(rotas.length?"Montei a rota abaixo.":"Anotado."),aprender:ap,rotas});$("#iaInfo").textContent=(r.reserva?"⚠️ IA reserva (sem cálculo pelas ruas) · ":"")+(r.modo==="pensar"?"🧠 ":"")+(r.nomeModelo?r.nomeModelo+" · ":"")+"Respondeu em "+Math.round((Date.now()-t0)/1000)+" s"+(usadas.length?" · fez "+usadas.length+" consulta"+(usadas.length>1?"s":"")+" (rotas pelas ruas/agenda)":"")+" · "+r.usadasHoje+" de "+r.limite+" perguntas hoje · ela só sugere"}
   catch(e){console.info("Júlia",{id,etapa,expirou,ms:Date.now()-t0});const m=e&&e.message||"";let msg;
     if(/INVALIDO: apiIA/.test(m))msg="O Google ainda está com o Code.gs antigo. Publique o Code.gs novo (Implantar → Gerenciar implantações → ✏️ → Nova versão).";
-    else if(/LOTADO/.test(m))msg="O serviço gratuito de IA do Google está **lotado agora** (acontece em horários de pico). Nada errado com a agenda: tente de novo em 1 ou 2 minutos.";
+    else if(/LOTADO/.test(m))msg=(/cota gr[aá]tis de hoje/.test(m)?m.replace(/^INVALIDO:\s*LOTADO:\s*/,""):"Todas as IAs gratuitas estão **lotadas agora** (tentei vários modelos, um atrás do outro). Nada errado com a agenda: tente de novo em 1 minuto.");
     else if(e&&e.code==="unavailable")msg="Não foi possível "+etapa+". Tente de novo.";
     else msg=m.replace(/^INVALIDO:\s*/,"")||"Não foi possível falar com a IA agora.";
     S.iaHist.push({role:"model",erro:true,retry:true,texto:msg})}
   finally{clearTimeout(timer);S.iaBusy=false;S.iaT0=0;S.iaEtapa="";$("#iaGo").disabled=false;iaRender(false)}}
-$("#iaMsgs").addEventListener("click",async e=>{
+function bomDiaPendente(){try{return localStorage.getItem("agenda.bomdia")!==iso(new Date())}catch(e){return false}}
+$("#iaMsgs").addEventListener("click",async e=>{if(e.target.closest("[data-bomdia]")){if(!S.iaBusy)bomDia();return}
   const ro=e.target.closest("[data-iarota]");if(ro){const m=S.iaHist[+ro.dataset.iarota];const rt=m&&m.rotas&&m.rotas[+ro.dataset.j];if(rt)juliaRotaNoMapa(rt);return}
   const ap=e.target.closest("[data-apr]");if(ap){const m=S.iaHist[+ap.dataset.i];const a=m&&m.aprender&&m.aprender[+ap.dataset.j];if(!a)return;
     if(ap.dataset.apr==="ignorar"){a.estado="ignorado";iaRender(S.iaBusy);return}
@@ -4056,17 +4151,19 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&juliaAberta()&&!doc
 $("#iaForm").addEventListener("submit",e=>{e.preventDefault();iaEnviar($("#iaTxt").value)});
 $("#iaTxt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();iaEnviar($("#iaTxt").value)}});
 $("#iaChipsMapa").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)iaEnviar(b.dataset.p)});
-$("#iaChips").addEventListener("click",e=>{const en=e.target.closest("[data-ensinar]");if(en){const t=$("#iaTxt");t.value="Aprenda esta regra: ";t.focus();t.setSelectionRange(t.value.length,t.value.length);return}const b=e.target.closest("[data-p]");if(b)iaEnviar(b.dataset.p)});
+const IA_BOMDIA="Bom dia, Júlia! Me dê o resumo do dia. Use pendencias (de hoje), clientes_atrasados e ver_agenda de hoje e de amanhã. Organize em: 1) Hoje: rotas por caminhão e o que está em risco; 2) Resolver agora (pendências em ordem de prioridade); 3) Amanhã: o que o motorista precisa saber até o fim do dia; 4) Clientes para contatar (atrasados ou vencendo); 5) Sugestão de encaixe ou ajuste de rota, se valer a pena. Objetiva, no máximo 20 linhas.";
+function bomDia(){try{localStorage.setItem("agenda.bomdia",iso(new Date()))}catch(e){}iaEnviar(IA_BOMDIA)}
+$("#iaChips").addEventListener("click",e=>{if(e.target.closest("[data-bomdia]")){bomDia();return}const en=e.target.closest("[data-ensinar]");if(en){const t=$("#iaTxt");t.value="Aprenda esta regra: ";t.focus();t.setSelectionRange(t.value.length,t.value.length);return}const b=e.target.closest("[data-p]");if(b)iaEnviar(b.dataset.p)});
 $("#iaLimpa").addEventListener("click",()=>{S.iaHist=[];$("#iaInfo").textContent="";iaRender(false)});
 /* ---------- Cadastros → Júlia: base de conhecimento ---------- */
 const JLIM=20000;
 function renderJuliaCad(){const box=$("#cBody");
   if(!(S.conh instanceof Map)&&S.conh!=="erro"){box.innerHTML='<p class="cempty">Carregando o que a Júlia sabe…</p>';carregarConh(true).then(()=>{if(CAD.open&&CAD.tab==="julia")renderCad()});return}
   if(S.conh==="erro"){box.innerHTML='<p class="cempty" style="text-align:left">Esta aba precisa do <b>Code.gs 9.3</b> no Google. Cole o Code.gs novo e faça Implantar → Gerenciar implantações → ✏️ → Nova versão. Depois clique em <button type="button" class="btn sm" data-jact="recarregar">Tentar de novo</button></p>';return}
-  const L=[...S.conh].map(([id,x])=>Object.assign({_id:id},x)).sort((a,b)=>(/geral|pop|regra|caminh/i.test(b.nome)?1:0)-(/geral|pop|regra|caminh/i.test(a.nome)?1:0)||a.nome.localeCompare(b.nome,"pt"));
+  const L=[...S.conh].map(([id,x])=>Object.assign({_id:id},x)).sort((a,b)=>(ehManual(a)?1:0)-(ehManual(b)?1:0)||(/geral|pop|regra|caminh/i.test(b.nome)?1:0)-(/geral|pop|regra|caminh/i.test(a.nome)?1:0)||a.nome.localeCompare(b.nome,"pt"));
   const tot=L.reduce((n,x)=>n+String(x.texto||"").length,0);
   let h='<div class="jcad"><div class="cadbar"><input type="search" id="jQ" placeholder="Procurar cliente ou assunto" value="'+esc(CAD.jq||"")+'" autocomplete="off"><button type="button" class="btn primary sm" data-jact="novo">＋ Novo tópico</button></div>';
-  h+='<p class="cnote" style="margin-top:0">Tudo que está aqui a <b>Júlia lê antes de responder</b>. Um tópico por cliente (resíduos, para onde vai cada um, frequência, horário, quem emite o MTR, restrições) e tópicos gerais (regras da operação). Escreva como explicaria para um colega novo. <b>Não coloque telefones, senhas nem CPF</b>: o texto vai para o Google. <span class="jtam">'+L.length+' tópico(s) · '+tot.toLocaleString("pt-BR")+' caracteres</span></p>';
+  h+='<p class="cnote" style="margin-top:0">Tudo que está aqui a <b>Júlia lê antes de responder</b>. Um tópico por cliente (resíduos, para onde vai cada um, frequência, horário, quem emite o MTR, restrições) e tópicos gerais (regras da operação). Escreva como explicaria para um colega novo. Os tópicos <b>Manual · …</b> (POP, Regras de Ouro e planilha de resíduos e parceiros) ela consulta quando precisa; pode corrigir ou excluir. <b>Não coloque telefones, senhas nem CPF</b>: o texto vai para o Google. <span class="jtam">'+L.length+' tópico(s) · '+tot.toLocaleString("pt-BR")+' caracteres</span></p>';
   if(CAD.jnovo)h+=jTopHtml({_id:"",nome:"",texto:""},true);
   h+=L.map(x=>jTopHtml(x,CAD.jaberto===x._id)).join("")+(L.length?'':'<p class="cempty">Nenhum tópico ainda. Clique em <b>＋ Novo tópico</b>.</p>')+'</div>';
   box.innerHTML=h;jFiltra()}
