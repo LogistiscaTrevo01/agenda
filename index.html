@@ -321,6 +321,10 @@ body.colando .toast,body.colando .undobar{bottom:120px}
 .jpanel .iamsgs{flex:1;max-height:none;min-height:0}
 .jpanel .iamsg{max-width:96%;font-size:13.5px}
 .jpanel .iachips{gap:5px}.jpanel .iachips button{font-size:12px;padding:4px 9px}
+.mconf{margin:6px 8px 10px;padding:10px;border:1px solid #f0b429;border-radius:10px;background:rgba(240,180,41,.08)}
+.mconfh{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.mconfh small{opacity:.75}
+.mconfi{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px dashed rgba(240,180,41,.4)}.mconfi small{opacity:.85;line-height:1.35}
+.mconfi span{display:flex;flex-wrap:wrap;gap:6px}
 .iachips button.ibom{border-style:solid;background:var(--accent);color:#fff;font-weight:700}
 .jpanel .iaform textarea{min-height:42px;max-height:140px}
 .japr{margin-top:8px;border:1px dashed var(--accent);border-radius:10px;padding:8px 10px;background:color-mix(in srgb,var(--accent) 7%,transparent)}
@@ -1394,7 +1398,7 @@ body.mapopen .jpanel{z-index:60}
     <div class="mbusca" id="mpBusca"><div class="mbin"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="mpBq" type="search" placeholder="Procurar endereço ou local" autocomplete="off" enterkeyhint="search" aria-label="Procurar endereço ou local no mapa"><button type="button" class="mbx" id="mpBx" hidden aria-label="Limpar a pesquisa">✕</button></div><div class="mbres" id="mpBres" hidden></div></div>
     <div class="mcam" id="mpCamMenu" hidden role="menu"><button type="button" role="menuitemradio" data-cam="mapa" aria-checked="true">🗺️ Mapa</button><button type="button" role="menuitemradio" data-cam="sat" aria-checked="false">🛰️ Satélite</button></div>
     <div class="mfab"><button type="button" id="mpJulia" title="Júlia: ajuda a montar e decidir rotas vendo o mapa" aria-label="Abrir a Júlia">✨</button><button type="button" id="mpCamadas" title="Tipo de mapa: Mapa ou Satélite" aria-label="Tipo de mapa" aria-haspopup="menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 3 2 8.5l10 5.5 10-5.5z"/><path d="m4.2 12.3-2.2 1.2L12 19l10-5.5-2.2-1.2L12 16.6z" opacity=".75"/></svg></button><button type="button" id="mpOnde" title="Mostrar onde eu estou" aria-label="Mostrar onde eu estou"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button type="button" id="mpAjustar" title="Mostrar todos os pontos" aria-label="Mostrar todos os pontos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" id="mpNomes" aria-pressed="true" title="Mostrar ou esconder os nomes no mapa">Aa</button></div>
-    <div class="mbanner" id="mpBanner" hidden><span id="mpBanTxt"></span><button type="button" class="btn sm primary" id="mpBanOk">Salvar posição</button><button type="button" class="btn sm" id="mpBanNo">Cancelar</button></div>
+    <div class="mbanner" id="mpBanner" hidden><span id="mpBanTxt"></span><button type="button" class="btn sm primary" id="mpBanOk">Salvar posição</button><button type="button" class="btn sm" id="mpBanG" hidden>Usar a do Google</button><button type="button" class="btn sm" id="mpBanNo">Cancelar</button></div>
     <div class="mcarrega" id="mpCarrega" hidden>Carregando o mapa…</div>
   </div>
 </div>
@@ -3315,6 +3319,7 @@ function mpPopup(l){const t=mpTipo(l);const uso=(MP.uso.get(norm(l.nome))||new M
   const rs=[...uso].sort((a,b)=>(a[1].data+a[1].ini).localeCompare(b[1].data+b[1].ini));
   let h='<div class="mpop"><b class="mpn">'+esc(l.nome)+'</b><span class="mpt" style="background:'+MP_COR[t]+'">'+MP_TN[t]+'</span>'+(l.geoPrec==="manual"?' <small style="color:#5f6368">posição ajustada à mão</small>':'')+
     '<div class="mpe">'+esc(l.endereco||"Sem endereço cadastrado")+'</div>';
+  {const c=(MP.conf||[]).find(x=>x.id===l._id);if(c)h+='<div class="mpa">⚠ O Google Maps põe este endereço a <b>'+String(c.km).replace(".",",")+' km</b> daqui. Confira na lista <b>Locais</b> (Ver os dois / Usar a do Google).</div>'}
   if(mpAprox(l))h+='<div class="mpa">⚠ O Google achou só a região deste endereço. Se o pino estiver no lugar errado, use <b>Corrigir posição</b>.</div>';
   if(l.obs)h+='<div class="mpe" style="font-size:12.5px">'+esc(l.obs)+'</div>';
   h+='<div class="mpb"><a class="pri" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+l.lat+','+l.lng+'">Como chegar</a><a target="_blank" rel="noopener" href="'+esc(mpGmaps(l))+'">Abrir no Google Maps</a><button type="button" data-mp="addrota" data-id="'+esc(l._id)+'">➕ Adicionar à rota</button><button type="button" data-mp="corrigir" data-id="'+esc(l._id)+'">Corrigir posição</button></div>';
@@ -3328,7 +3333,9 @@ function mpRenderLista(){const L0=mpLista();const com=L0.filter(temCoord),sem=L0
   const item=l=>{const t=mpTipo(l),u=MP.uso.get(norm(l.nome));const ok=temCoord(l);
     return'<button type="button" class="mitem'+(MP.sel===l._id?" sel":"")+'" data-mpi="'+esc(l._id)+'"><span class="mdot" style="background:'+MP_COR[t]+'"></span><span class="mtx"><b>'+esc(l.nome)+'</b><small>'+esc(l.endereco||"sem endereço")+'</small></span>'+
       (ok?(mpAprox(l)?'<span class="mbadge" title="O Google achou só a região">aproximado</span>':(u&&u.size?'<span class="mbadge rot" title="Rotas nesta semana">'+u.size+' rota'+(u.size>1?"s":"")+'</span>':'')):'<span class="btn sm" data-mpcol="'+esc(l._id)+'">Marcar no mapa</span>')+'</button>'};
-  let h="";if(!L0.length)h='<div class="mvazio">Nenhum local encontrado'+(MP.q?' para “'+esc(MP.q)+'”':'')+'.</div>';
+  let h="";const cf=(MP.conf||[]).filter(c=>mpLocal(c.id));
+  if(cf.length&&!MP.q)h+='<div class="mconf"><div class="mconfh">⚠️ <b>'+cf.length+' '+(cf.length>1?"locais":"local")+' fora do lugar que o Google Maps indica</b><small>Confira antes de programar rotas.</small></div>'+cf.map(c=>'<div class="mconfi"><b>'+esc(c.nome)+'</b><small>O pino está a <b>'+String(c.km).replace(".",",")+' km</b> de onde o Google põe o endereço'+(c.gend?' ('+esc(c.gend)+')':'')+(c.manual?' · o pino foi ajustado à mão':'')+(c.gprec!=="exato"?' · o Google achou só a região':'')+'</small><span><button type="button" class="btn sm" data-gcver="'+esc(c.id)+'">Ver os dois</button><button type="button" class="btn sm primary" data-gcgoogle="'+esc(c.id)+'">Usar a do Google</button><button type="button" class="btn sm" data-gcmanter="'+esc(c.id)+'">A atual está certa</button></span></div>').join("")+'</div>';
+  if(!L0.length)h+='<div class="mvazio">Nenhum local encontrado'+(MP.q?' para “'+esc(MP.q)+'”':'')+'.</div>';
   else{h+='<div class="msec">No mapa ('+com.length+')</div>'+com.map(item).join("");
     if(sem.length)h+='<div class="msem"><span>📍 <b>'+sem.length+' sem posição no mapa.</b> Calcule pelo endereço ou clique em <b>Marcar no mapa</b> e aponte o lugar.</span><span><button type="button" class="btn sm" id="mpGeo">Calcular pelo endereço</button></span></div>'+sem.map(item).join("")}
   $("#mpList").innerHTML=h}
@@ -3351,7 +3358,7 @@ function mpRender(){if(!MP.open)return;MP.uso=mpUsoSemana();mpChips();mpRenderLi
 function mpOnData(){if(MP&&MP.open&&!MP.edit){clearTimeout(MP.tm);MP.tm=setTimeout(()=>{mpRender();if(MP.rotasOn)mpRotas(true)},250)}}
 async function abrirMapa(focoNome){const w=$("#mapaWrap");MP.open=true;w.classList.add("open");w.setAttribute("aria-hidden","false");document.body.classList.add("mapopen");
   if(!$("#mpDia").value){const wd=weekDays(),hj=iso(new Date());$("#mpDia").value=S.view==="dia"?iso(S.anchor):(hj>=iso(wd[0])&&hj<=iso(wd[6])?hj:iso(wd[0]))}
-  MP.uso=mpUsoSemana();mpChips();mpRenderLista();mrRender();
+  MP.uso=mpUsoSemana();mpChips();mpRenderLista();mrRender();setTimeout(()=>mpConferir(),1500);
   if(!MP.map){$("#mpCarrega").hidden=false;$("#mpCarrega").textContent="Carregando o mapa…";
     try{await mpCarregaLeaflet()}catch(e){$("#mpCarrega").innerHTML=esc(e.message)+'<br><br><button type="button" class="btn" id="mpTenta">Tentar de novo</button>';return}
     if(!MP.open)return;$("#mpCarrega").hidden=true;const LL=mpL();
@@ -3376,6 +3383,15 @@ function mpLocal(id){return[...S.locais.values()].find(l=>l._id===id)}
 function mpFoco(id){const l=mpLocal(id);if(!l)return;const m=MP.mk.get(id);if(!m||!MP.map)return;
   if(!MP.map.hasLayer(m))m.addTo(MP.map);if(innerWidth<=760)$("#mpSide").classList.add("mini");
   MP.map.setView(m.getLatLng(),Math.max(MP.map.getZoom(),15),{animate:true});setTimeout(()=>m.openPopup(),innerWidth<=760?250:120)}
+/* conferência com o Google Maps: roda sozinha ao abrir o mapa (no máximo a cada 10 min) */
+async function mpConferir(forcar){if(MP.confRodando||(!forcar&&MP.confT&&Date.now()-MP.confT<600000))return;MP.confRodando=true;
+  try{for(let i=0;i<4;i++){const r=await API.call("apiGeoConferir",[false]);MP.conf=r.divergentes||[];MP.confT=Date.now();if(MP.open)mpRender();if(!r.faltam)break}}
+  catch(e){console.info("conferência do mapa",e&&e.message)}finally{MP.confRodando=false}}
+function mpVerDois(id){const c=(MP.conf||[]).find(x=>x.id===id);const l=mpLocal(id);if(!c||!l||!MP.map)return;const LL=mpL();
+  if(MP.gTmp)MP.gTmp.remove();
+  MP.gTmp=LL.circleMarker([c.glat,c.glng],{radius:11,color:"#1a73e8",weight:3,fillColor:"#1a73e8",fillOpacity:.35}).addTo(MP.map)
+    .bindPopup('<div class="mpop"><b class="mpn">Google Maps: '+esc(l.nome)+'</b><div class="mpe">'+esc(c.gend||l.endereco||"")+'</div><div class="mpe" style="font-size:12px">Círculo azul = onde o Google põe o endereço. Pino = posição atual.</div></div>');
+  MP.map.fitBounds(LL.latLngBounds([[c.glat,c.glng],[l.lat,l.lng]]),{padding:[70,70],maxZoom:16});setTimeout(()=>MP.gTmp&&MP.gTmp.openPopup(),300);if(innerWidth<=760)$("#mpSide").classList.add("mini")}
 /* corrigir posição (arrastar) ou marcar um local sem coordenada (clicar no mapa) */
 function mpEditIni(l,novo){if(!guard())return;if(MP.edit)mpEditFim(false);MP.map.closePopup();const LL=mpL();
   MP.edit={id:l._id,novo:!!novo,pos:null,m:null};
@@ -3386,12 +3402,20 @@ function mpArrastou(){if(!MP.edit)return;MP.edit.pos=MP.edit.m.getLatLng();$("#m
 function mpColocaEm(ll){const LL=mpL();const l=mpLocal(MP.edit.id);if(!l)return;
   if(!MP.edit.m){MP.edit.m=LL.marker(ll,{icon:mpIcon(l,true,true),draggable:true,zIndexOffset:900}).addTo(MP.map);MP.edit.m.on("dragend",mpArrastou)}else MP.edit.m.setLatLng(ll);
   MP.edit.pos=ll;$("#mpBanOk").disabled=false;$("#mpBanTxt").innerHTML='Posição de <b>'+esc(l.nome)+'</b> marcada. Pode arrastar para ajustar. Salvar?'}
-function mpEditFim(salvou){const E=MP.edit;if(!E)return;MP.edit=null;$("#mpBanner").hidden=true;
+function mpEditFim(salvou){const E=MP.edit;if(!E)return;MP.edit=null;$("#mpBanner").hidden=true;$("#mpBanG").hidden=true;$("#mpBanOk").textContent="Salvar posição";
   if(E.m){E.m.off("dragend",mpArrastou);if(E.novo)E.m.remove();else{E.m.dragging.disable();E.m.setZIndexOffset(E.z||0);if(!salvou&&E.orig)E.m.setLatLng(E.orig);const l=mpLocal(E.id);if(l)E.m.setIcon(mpIcon(l,false))}}
   mpRender()}
 async function mpSalvarPos(){const E=MP.edit;if(!E||!E.pos)return;const l=mpLocal(E.id);if(!l){mpEditFim(false);return}
-  const body={nome:l.nome,endereco:l.endereco,obs:l.obs||"",tipo:l.tipo||"",lat:Math.round(E.pos.lat*1e6)/1e6,lng:Math.round(E.pos.lng*1e6)/1e6,geoEnd:String(l.endereco||"").trim(),geoPrec:"manual"};
-  $("#mpBanOk").disabled=true;Object.assign(l,{lat:body.lat,lng:body.lng,geoEnd:body.geoEnd,geoPrec:"manual"});
+  /* valida no Google Maps antes de gravar um pino posto à mão */
+  if(!E.confirmado&&l.endereco){$("#mpBanOk").disabled=true;$("#mpBanTxt").innerHTML='Conferindo com o Google Maps…';let c=null;
+    try{c=await API.call("apiGeoChecar",[{nome:l.nome,endereco:l.endereco,lat:E.pos.lat,lng:E.pos.lng}])}catch(e){}
+    if(MP.edit!==E)return;$("#mpBanOk").disabled=false;
+    if(c&&c.km!=null&&c.km>(c.gprec==="exato"?0.5:5)){E.confirmado=true;E.google=c;
+      $("#mpBanTxt").innerHTML='⚠️ Essa posição fica a <b>'+String(c.km).replace(".",",")+' km</b> de onde o Google Maps põe o endereço de <b>'+esc(l.nome)+'</b>'+(c.gend?' ('+esc(c.gend)+')':'')+'. Tem certeza?';
+      $("#mpBanOk").textContent="Salvar mesmo assim";$("#mpBanG").hidden=false;return}}
+  if(E.usarGoogle&&E.google)E.pos={lat:E.google.glat,lng:E.google.glng};
+  const body={nome:l.nome,endereco:l.endereco,obs:l.obs||"",tipo:l.tipo||"",lat:Math.round(E.pos.lat*1e6)/1e6,lng:Math.round(E.pos.lng*1e6)/1e6,geoEnd:String(l.endereco||"").trim(),geoPrec:E.usarGoogle?(E.google.gprec==="exato"?"exato":"aproximado"):"manual"};
+  $("#mpBanOk").disabled=true;Object.assign(l,{lat:body.lat,lng:body.lng,geoEnd:body.geoEnd,geoPrec:body.geoPrec});
   const novo=E.novo;mpEditFim(true);
   try{await S.locCol.doc(l._id).set(body);toast("Posição de "+l.nome+" salva");if(novo)setTimeout(()=>mpFoco(l._id),60)}catch(e){writeErr(e)}}
 /* rotas do dia desenhadas por caminhão (linhas retas na ordem das paradas) */
@@ -3711,9 +3735,16 @@ $("#mpRotaRes").addEventListener("click",e=>{const mo=e.target.closest("[data-mp
   const b=e.target.closest("[data-mpday]");if(!b)return;const ds=$("#mpDia").value,t=b.dataset.mpday;fecharMapa();openDayRoute(ds,t)});
 $("#mpAjustar").addEventListener("click",()=>MP.map&&mpAjustar());
 $("#mpNomes").addEventListener("click",()=>{MP.nomes=!MP.nomes;mpNomesUpd()});
+$("#mpBanG").addEventListener("click",()=>{if(MP.edit){MP.edit.usarGoogle=true;mpSalvarPos()}});
 $("#mpBanOk").addEventListener("click",mpSalvarPos);
 $("#mpBanNo").addEventListener("click",()=>mpEditFim(false));
 $("#mpList").addEventListener("click",async e=>{
+  const gv=e.target.closest("[data-gcver]");if(gv){mpVerDois(gv.dataset.gcver);return}
+  const gg=e.target.closest("[data-gcgoogle],[data-gcmanter]");if(gg){if(!guard())return;const id=gg.dataset.gcgoogle||gg.dataset.gcmanter;const ac=gg.dataset.gcgoogle?"google":"manter";
+    gg.disabled=true;try{const r=await API.call("apiGeoDecidir",[id,ac]);MP.conf=(MP.conf||[]).filter(c=>c.id!==id);const l=mpLocal(id);
+      if(l&&ac==="google"){Object.assign(l,{lat:r.lat,lng:r.lng,geoPrec:"exato"});const m=MP.mk.get(id);if(m)m.setLatLng([r.lat,r.lng])}
+      if(MP.gTmp){MP.gTmp.remove();MP.gTmp=null}toast(ac==="google"?"Pino movido para onde o Google indica":"Posição mantida");mpRender();API.refresh()}
+    catch(x){toast(x&&x.message||"Não foi possível agora");gg.disabled=false}return}
   const g=e.target.closest("#mpGeo");if(g){if(!guard())return;g.disabled=true;g.textContent="Calculando… (até 1 minuto)";
     try{const r=await API.call("apiGeo",[false]);toast(r.feitos.length+" endereço(s) colocados no mapa"+(r.falhas.length?" · não achados: "+r.falhas.join(", ")+" (use Marcar no mapa)":""));API.refresh()}
     catch(x){toast(x&&x.message||"Não foi possível agora")}finally{g.disabled=false;g.textContent="Calcular pelo endereço"}return}
@@ -3940,7 +3971,7 @@ async function guardarAprendizado(a){const L=await carregarConh(true);if(!(L ins
 function iaRender(pensando){const box=$("#iaMsgs");box.innerHTML=(S.iaHist.length?"":'<div class="iamsg ia"><p>Oi! Eu sou a <b>Júlia</b>. Enxergo a semana que está na tela: rotas, repetições, endereços, distâncias e a auditoria.</p><p>Conheço cada cliente pelo histórico de 12 meses, o POP, as Regras de Ouro e o manual de resíduos e parceiros. Calculo rotas pelas ruas, digo se um encaixe vale a pena e aviso o que está pendente. Pergunte ou use um atalho abaixo.</p>'+(bomDiaPendente()?'<p><button type="button" class="btn sm primary" data-bomdia="1">☀️ Ver o resumo de hoje</button></p>':'')+'</div>')+S.iaHist.map(m=>'<div class="iamsg '+(m.role==="user"?"eu":"ia")+(m.erro?" erro":"")+'">'+(m.role==="user"?esc(m.texto).replace(/\n/g,"<br>"):mdHtml(m.texto))+(m.retry&&m===S.iaHist[S.iaHist.length-1]?'<p><button type="button" class="btn sm" data-iaretry>↻ Tentar de novo</button></p>':'')+apHtml(m,S.iaHist.indexOf(m))+rtHtml(m,S.iaHist.indexOf(m))+(m.role==="model"&&!m.erro?'<div class="jfb"><button type="button" data-fb="bom" data-i="'+S.iaHist.indexOf(m)+'" title="Resposta boa" aria-label="Resposta boa"'+(m.fb==="bom"?' class="on"':'')+'>👍</button><button type="button" data-fb="ruim" data-i="'+S.iaHist.indexOf(m)+'" title="Errou? Clique e ensine o certo" aria-label="Resposta ruim"'+(m.fb==="ruim"?' class="on"':'')+'>👎</button></div>':'')+'</div>').join("")+(pensando?'<div class="iathink">'+ic("sparkle")+(S.iaEtapa?' Júlia: '+esc(S.iaEtapa)+'… <span id="iaSeg">0</span> s':$("#iaPensar")&&$("#iaPensar").checked?' Júlia está pensando com calma… <span id="iaSeg">0</span> s':' Júlia está pensando… <span id="iaSeg">0</span> s')+'</div>':"");box.scrollTop=box.scrollHeight;
   clearInterval(S.iaTimer);if(pensando){const t0=S.iaT0||Date.now();const e0=$("#iaSeg");if(e0)e0.textContent=Math.round((Date.now()-t0)/1000);S.iaTimer=setInterval(()=>{const e=$("#iaSeg");if(e)e.textContent=Math.round((Date.now()-t0)/1000);else clearInterval(S.iaTimer)},1000)}}
 /* ---------- Júlia com ferramentas: ela consulta a agenda e o mapa enquanto pensa ---------- */
-const IA_PRAZO_AGENTE=150000, IA_MAX_PASSOS=5;
+const IA_PRAZO_AGENTE=150000, IA_MAX_PASSOS=5, IA_CTX_AGENTE=50000, IA_FECHAR_MS=75000;
 function jfParada(s){const TP=new Map(TIPOS.map(t=>[norm(t),t]));s=String(s||"").trim();let tipo="",nome=s;
   const m=s.match(/^([^:]{3,22}):\s*(.+)$/);if(m&&TP.has(norm(m[1]))){tipo=TP.get(norm(m[1]));nome=m[2].trim()}return{tipo,nome}}
 function jfResolve(paradas){const ok=[],falta=[],semPos=[];
@@ -4110,9 +4141,16 @@ async function iaEnviar(txt){txt=String(txt||"").trim();if(!txt||S.iaBusy)return
     console.info("Júlia",{id,etapa:"contexto",ms:contextoMs,buscaMs:S.iaBuscaMs||0,montagemMs:Math.max(0,contextoMs-(S.iaBuscaMs||0)),caracteres:ctx.length});
     etapa="aguardar a resposta do servidor";
     const fctx={rotas:[]},passos=[],usadas=[];let r,modelo="";
-    for(let n=0;;n++){const ultimo=n>=IA_MAX_PASSOS;
-      const args=[{pergunta:txt,contexto:ctx,historico:hist,modo,id,contextoMs,buscaMs:S.iaBuscaMs||0,restanteMs:IA_PRAZO_AGENTE-(Date.now()-t0),ferramentas:true,passo:n,passos,modelo,ultimo,contextoCurto:ctxC}];
-      r=await Promise.race([API.call("apiIA",args),prazo]);
+    // contexto enxuto no modo com ferramentas: o resto ela consulta (deixa cada rodada muito mais rápida e gasta menos cota)
+    const ctxA=ctx.length>IA_CTX_AGENTE?ctx.slice(0,Math.round(IA_CTX_AGENTE*0.35))+"\n\n…(parte da base cortada para responder rápido: use consultar_manual, ver_cliente e as outras ferramentas)…\n\n"+ctx.slice(-Math.round(IA_CTX_AGENTE*0.65)):ctx;
+    let rapida=false;
+    for(let n=0;;n++){const gasto=Date.now()-t0;const ultimo=n>=IA_MAX_PASSOS||(n>0&&gasto>IA_FECHAR_MS);
+      const args=[{pergunta:txt,contexto:ctxA,historico:hist,modo,id,contextoMs,buscaMs:S.iaBuscaMs||0,restanteMs:Math.min(62000,IA_PRAZO_AGENTE-gasto-30000),ferramentas:true,passo:n,passos,modelo,ultimo,contextoCurto:ctxC}];
+      try{r=await Promise.race([API.call("apiIA",args),prazo,new Promise((_,rj)=>setTimeout(()=>rj(new Error("RODADA_LENTA")),Math.max(15000,Math.min(70000,IA_PRAZO_AGENTE-gasto-30000))))])}
+      catch(e1){const m1=e1&&e1.message||"";if(/INVALIDO: apiIA|chave|limite de/i.test(m1)||expirou)throw e1;
+        // a IA principal travou ou lotou: resposta rápida com o que já foi consultado (não deixa a pessoa sem resposta)
+        etapa="pedir uma resposta rápida";S.iaEtapa="⚡ a IA demorou, pedindo uma resposta rápida";iaRender(true);
+        r=await Promise.race([API.call("apiIA",[{pergunta:txt,contexto:ctxC,contextoCurto:ctxC,historico:hist,modo:"rapido",id,rapido:true,passo:1,passos,restanteMs:Math.max(15000,IA_PRAZO_AGENTE-(Date.now()-t0)-3000)}]),prazo]);rapida=true;break}
       if(!r||!Array.isArray(r.chamadas)||!r.chamadas.length||!r.bruto)break;
       if(ultimo){r.texto="Fiz várias consultas e não cheguei a uma resposta final. Pergunte de novo de forma mais direta (ex.: uma rota ou um dia por vez).";break}
       modelo=r.modelo||modelo;passos.push(r.bruto);const resp=[];
@@ -4121,7 +4159,7 @@ async function iaEnviar(txt){txt=String(txt||"").trim();if(!txt||S.iaBusy)return
         const fr={name:c.nome,response:out&&typeof out==="object"&&!Array.isArray(out)?out:{resultado:out}};if(c.id)fr.id=c.id;resp.push({functionResponse:fr})}
       passos.push({role:"user",parts:resp});S.iaEtapa="pensando com os resultados";iaRender(true);etapa="aguardar a resposta do servidor"}
     const ap=[],rotas=fctx.rotas.slice(0,3);const limpo=String(r.texto||"").replace(/\[\[\s*ROTA\s*:\s*([^|\]]*?)\s*\|\s*([^\]]+?)\s*\]\]/gi,(m,t,x)=>{const ps=x.split(/\s*>\s*/).map(v=>v.trim()).filter(Boolean);const tt=t.trim()||"Rota sugerida";if(rotas.length<3&&ps.length&&!rotas.some(x=>x.titulo===tt))rotas.push({titulo:tt,paradas:ps.slice(0,25)});return""}).replace(/\[\[\s*APRENDER\s*:\s*([^|\]]+?)\s*\|\s*([^\]]+?)\s*\]\]/gi,(m,t,x)=>{if(ap.length<3)ap.push({topico:t.trim(),texto:x.trim(),estado:""});return""}).replace(/\n{3,}/g,"\n\n").trim();
-    console.info("Júlia",{id,etapa:"resposta",ms:Date.now()-t0,modelo:r.modelo});S.iaHist.push({role:"model",texto:limpo||(rotas.length?"Montei a rota abaixo.":"Anotado."),aprender:ap,rotas});$("#iaInfo").textContent=(r.reserva?"⚠️ IA reserva (sem cálculo pelas ruas) · ":"")+(r.modo==="pensar"?"🧠 ":"")+(r.nomeModelo?r.nomeModelo+" · ":"")+"Respondeu em "+Math.round((Date.now()-t0)/1000)+" s"+(usadas.length?" · fez "+usadas.length+" consulta"+(usadas.length>1?"s":"")+" (agenda, mapa e planilhas)":"")+" · "+r.usadasHoje+" de "+r.limite+" perguntas hoje · ela só sugere"}
+    console.info("Júlia",{id,etapa:"resposta",ms:Date.now()-t0,modelo:r.modelo});S.iaHist.push({role:"model",texto:limpo||(rotas.length?"Montei a rota abaixo.":"Anotado."),aprender:ap,rotas});$("#iaInfo").textContent=(rapida?"⚡ resposta rápida (a IA principal demorou) · ":"")+(r.reserva?"⚠️ IA reserva (sem cálculo pelas ruas) · ":"")+(r.modo==="pensar"?"🧠 ":"")+(r.nomeModelo?r.nomeModelo+" · ":"")+"Respondeu em "+Math.round((Date.now()-t0)/1000)+" s"+(usadas.length?" · fez "+usadas.length+" consulta"+(usadas.length>1?"s":"")+" (agenda, mapa e planilhas)":"")+" · "+r.usadasHoje+" de "+r.limite+" perguntas hoje · ela só sugere"}
   catch(e){console.info("Júlia",{id,etapa,expirou,ms:Date.now()-t0});const m=e&&e.message||"";let msg;
     if(/INVALIDO: apiIA/.test(m))msg="O Google ainda está com o Code.gs antigo. Publique o Code.gs novo (Implantar → Gerenciar implantações → ✏️ → Nova versão).";
     else if(/LOTADO/.test(m))msg=(/cota gr[aá]tis de hoje/.test(m)?m.replace(/^INVALIDO:\s*LOTADO:\s*/,""):"Todas as IAs gratuitas estão **lotadas agora** (tentei vários modelos, um atrás do outro). Nada errado com a agenda: tente de novo em 1 minuto.");
