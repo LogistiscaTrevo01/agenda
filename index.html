@@ -2575,11 +2575,18 @@ function openDayRoute(ds,truck){
   if(o.parts.length===1)h+='<div class="rtbtns"><a class="btn primary big" target="_blank" rel="noopener" href="'+esc(o.parts[0].url)+'">'+PIN+' Abrir no Google Maps</a></div>';
   else{h+='<p class="hint">O Google Maps abre até 10 pontos por vez, então o dia foi dividido. Abra os trechos <b>na ordem</b>; cada trecho começa onde o anterior termina.</p><div class="rtbtns">'+
     o.parts.map((p,i)=>'<a class="btn primary" target="_blank" rel="noopener" href="'+esc(p.url)+'">'+PIN+' Trecho '+(i+1)+' · pontos '+(p.i0+1)+' a '+(p.i1+1)+'</a>').join("")+'</div>'}
+  h+='<div class="rtbtns"><button type="button" class="btn big" id="rtNosso" title="Mostra o trajeto deste dia pelas ruas no mapa da agenda, com km e tempo; dali dá para montar e otimizar">🗺️ Ver no nosso mapa</button></div>';
   h+='<div class="rtbtns"><button type="button" class="btn wa" id="rtCopy">'+ic("wa")+' Mandar para o motorista no WhatsApp</button></div>';
   $("#rtBody").innerHTML=h;
+  $("#rtNosso").addEventListener("click",()=>verDiaNoMapa(ds,truck));
   $("#rtCopy").addEventListener("click",()=>{closeModal("scrimRoute");openWA(ds,truck)});
   openModal("scrimRoute");
 }
+/* trajeto do dia no nosso mapa: abre o mapa no dia e só com este caminhão marcado */
+async function verDiaNoMapa(ds,truck){closeModal("scrimRoute");await abrirMapa();if(!MP.map)return;
+  mrAba("locais");$("#mpDia").value=ds;
+  $$m("[data-mpt]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mpt===truck)));
+  await mpRotas()}
 [["#mapBau","Baú"],["#mapPoli","Poliguindaste"]].forEach(([sel,t])=>$(sel).addEventListener("click",e=>{e.preventDefault();openDayRoute(iso(S.anchor),t)}));
 
 /* ---------- busca (cliente, resíduo, MTR, local, motorista, tipo de parada…) ---------- */
