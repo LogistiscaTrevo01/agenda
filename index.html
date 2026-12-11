@@ -322,6 +322,7 @@ body.colando .toast,body.colando .undobar{bottom:120px}
 .jpanel .iamsg{max-width:96%;font-size:13.5px}
 .jpanel .iachips{gap:5px}.jpanel .iachips button{font-size:12px;padding:4px 9px}
 .mconf{margin:6px 8px 10px;padding:10px;border:1px solid #f0b429;border-radius:10px;background:rgba(240,180,41,.08)}
+.mconf.ok{border-color:#2e8b3e;background:rgba(46,139,62,.08)}
 .mconfh{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.mconfh small{opacity:.75}
 .mconfi{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px dashed rgba(240,180,41,.4)}.mconfi small{opacity:.85;line-height:1.35}
 .mconfi span{display:flex;flex-wrap:wrap;gap:6px}
@@ -875,6 +876,9 @@ body.mapopen .jpanel{z-index:60}
 .mcanvas.gmaps .mbusca{top:60px}
 .mcanvas.gmaps #mpCamadas{display:none}
 @media (max-width:760px){.mbusca{left:10px;top:10px;width:calc(100% - 70px)}}
+.mbcola{display:flex;gap:6px;align-items:center;flex:1 1 260px}.mbcola input{flex:1;min-width:180px;border-radius:8px;border:1px solid #5f6368;background:#303134;color:#fff;padding:6px 8px;font-size:13px}
+.mbanner{flex-wrap:wrap}.mbanner [hidden]{display:none!important}
+.mbanner .btn:not(.primary){background:#3c4043;color:#fff;border-color:#5f6368}.mbanner #mpBanTxt{flex:1 1 100%}
 .mbanner{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:1001;background:#202124;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:14px;max-width:calc(100% - 24px)}
 .mbanner[hidden]{display:none}
 .mbanner .btn{white-space:nowrap}
@@ -1398,7 +1402,7 @@ body.mapopen .jpanel{z-index:60}
     <div class="mbusca" id="mpBusca"><div class="mbin"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="mpBq" type="search" placeholder="Procurar endereço ou local" autocomplete="off" enterkeyhint="search" aria-label="Procurar endereço ou local no mapa"><button type="button" class="mbx" id="mpBx" hidden aria-label="Limpar a pesquisa">✕</button></div><div class="mbres" id="mpBres" hidden></div></div>
     <div class="mcam" id="mpCamMenu" hidden role="menu"><button type="button" role="menuitemradio" data-cam="mapa" aria-checked="true">🗺️ Mapa</button><button type="button" role="menuitemradio" data-cam="sat" aria-checked="false">🛰️ Satélite</button></div>
     <div class="mfab"><button type="button" id="mpJulia" title="Júlia: ajuda a montar e decidir rotas vendo o mapa" aria-label="Abrir a Júlia">✨</button><button type="button" id="mpCamadas" title="Tipo de mapa: Mapa ou Satélite" aria-label="Tipo de mapa" aria-haspopup="menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 3 2 8.5l10 5.5 10-5.5z"/><path d="m4.2 12.3-2.2 1.2L12 19l10-5.5-2.2-1.2L12 16.6z" opacity=".75"/></svg></button><button type="button" id="mpOnde" title="Mostrar onde eu estou" aria-label="Mostrar onde eu estou"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button type="button" id="mpAjustar" title="Mostrar todos os pontos" aria-label="Mostrar todos os pontos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" id="mpNomes" aria-pressed="true" title="Mostrar ou esconder os nomes no mapa">Aa</button></div>
-    <div class="mbanner" id="mpBanner" hidden><span id="mpBanTxt"></span><button type="button" class="btn sm primary" id="mpBanOk">Salvar posição</button><button type="button" class="btn sm" id="mpBanG" hidden>Usar a do Google</button><button type="button" class="btn sm" id="mpBanNo">Cancelar</button></div>
+    <div class="mbanner" id="mpBanner" hidden><span id="mpBanTxt"></span><span class="mbcola"><input id="mpBanCola" type="text" autocomplete="off" placeholder="Cole a coordenada ou o link do Google Maps" aria-label="Coordenada ou link do Google Maps"><button type="button" class="btn sm" id="mpBanUsar">Usar</button></span><button type="button" class="btn sm primary" id="mpBanOk">Salvar posição</button><button type="button" class="btn sm" id="mpBanG" hidden>Usar a do Google</button><button type="button" class="btn sm" id="mpBanNo">Cancelar</button></div>
     <div class="mcarrega" id="mpCarrega" hidden>Carregando o mapa…</div>
   </div>
 </div>
@@ -1764,7 +1768,7 @@ async function rememberAddr(nome,endereco){
   const k=locKey(nome);if(!k||!endereco)return true;
   const cur=S.locais.get(k);
   const body={nome:String(nome),endereco:String(endereco),obs:cur&&cur.obs||"",tipo:cur&&cur.tipo||""};
-  if(cur&&cur.lat&&cur.geoEnd===String(endereco).trim())Object.assign(body,{lat:cur.lat,lng:cur.lng,geoEnd:cur.geoEnd,geoPrec:cur.geoPrec||""});
+  if(cur&&cur.lat&&cur.geoEnd===String(endereco).trim())Object.assign(body,{lat:cur.lat,lng:cur.lng,geoEnd:cur.geoEnd,geoPrec:cur.geoPrec||""},cur.geoFixo?{geoFixo:true}:{});
   const id=cur&&cur._id||k;S.locais.set(k,Object.assign({_id:id},body));
   if(S.locCol){try{await S.locCol.doc(id).set(body)}catch(e){return writeErr(e)}}
   if(!body.lat)geoAuto();
@@ -3319,6 +3323,7 @@ function mpPopup(l){const t=mpTipo(l);const uso=(MP.uso.get(norm(l.nome))||new M
   const rs=[...uso].sort((a,b)=>(a[1].data+a[1].ini).localeCompare(b[1].data+b[1].ini));
   let h='<div class="mpop"><b class="mpn">'+esc(l.nome)+'</b><span class="mpt" style="background:'+MP_COR[t]+'">'+MP_TN[t]+'</span>'+(l.geoPrec==="manual"?' <small style="color:#5f6368">posição ajustada à mão</small>':'')+
     '<div class="mpe">'+esc(l.endereco||"Sem endereço cadastrado")+'</div>';
+  if(l.geoAntes)h+='<div class="mpa">Posição trocada pela do Google. <button type="button" data-mp="desfazer" data-id="'+esc(l._id)+'">↩️ Voltar para a anterior</button></div>';
   {const c=(MP.conf||[]).find(x=>x.id===l._id);if(c)h+='<div class="mpa">⚠ O Google Maps põe este endereço a <b>'+String(c.km).replace(".",",")+' km</b> daqui. Confira na lista <b>Locais</b> (Ver os dois / Usar a do Google).</div>'}
   if(mpAprox(l))h+='<div class="mpa">⚠ O Google achou só a região deste endereço. Se o pino estiver no lugar errado, use <b>Corrigir posição</b>.</div>';
   if(l.obs)h+='<div class="mpe" style="font-size:12.5px">'+esc(l.obs)+'</div>';
@@ -3334,7 +3339,8 @@ function mpRenderLista(){const L0=mpLista();const com=L0.filter(temCoord),sem=L0
     return'<button type="button" class="mitem'+(MP.sel===l._id?" sel":"")+'" data-mpi="'+esc(l._id)+'"><span class="mdot" style="background:'+MP_COR[t]+'"></span><span class="mtx"><b>'+esc(l.nome)+'</b><small>'+esc(l.endereco||"sem endereço")+'</small></span>'+
       (ok?(mpAprox(l)?'<span class="mbadge" title="O Google achou só a região">aproximado</span>':(u&&u.size?'<span class="mbadge rot" title="Rotas nesta semana">'+u.size+' rota'+(u.size>1?"s":"")+'</span>':'')):'<span class="btn sm" data-mpcol="'+esc(l._id)+'">Marcar no mapa</span>')+'</button>'};
   let h="";const cf=(MP.conf||[]).filter(c=>mpLocal(c.id));
-  if(cf.length&&!MP.q)h+='<div class="mconf"><div class="mconfh">⚠️ <b>'+cf.length+' '+(cf.length>1?"locais":"local")+' fora do lugar que o Google Maps indica</b><small>Confira antes de programar rotas.</small></div>'+cf.map(c=>'<div class="mconfi"><b>'+esc(c.nome)+'</b><small>O pino está a <b>'+String(c.km).replace(".",",")+' km</b> de onde o Google põe o endereço'+(c.gend?' ('+esc(c.gend)+')':'')+(c.manual?' · o pino foi ajustado à mão':'')+(c.gprec!=="exato"?' · o Google achou só a região':'')+'</small><span><button type="button" class="btn sm" data-gcver="'+esc(c.id)+'">Ver os dois</button><button type="button" class="btn sm primary" data-gcgoogle="'+esc(c.id)+'">Usar a do Google</button><button type="button" class="btn sm" data-gcmanter="'+esc(c.id)+'">A atual está certa</button></span></div>').join("")+'</div>';
+  if((MP.corr||[]).length&&!MP.q)h+='<div class="mconf ok"><div class="mconfh">✅ <b>Corrigido automaticamente pelo Google Maps</b><small>'+MP.corr.map(c=>esc(c.nome)+' (estava a '+String(c.km).replace(".",",")+' km)').join(" · ")+'</small></div></div>';
+  if(cf.length&&!MP.q)h+='<div class="mconf"><div class="mconfh">⚠️ <b>'+cf.length+' '+(cf.length>1?"locais":"local")+' fora do lugar que o Google Maps indica</b><small>Confira antes de programar rotas.</small></div>'+cf.map(c=>'<div class="mconfi"><b>'+esc(c.nome)+'</b><small>O pino está a <b>'+String(c.km).replace(".",",")+' km</b> de onde o Google põe o endereço'+(c.gend?' ('+esc(c.gend)+')':'')+(c.manual?' · o pino foi ajustado à mão':'')+'</small><span><button type="button" class="btn sm" data-gcver="'+esc(c.id)+'">Ver os dois</button><button type="button" class="btn sm primary" data-gcgoogle="'+esc(c.id)+'">Usar a do Google</button><button type="button" class="btn sm" data-gcmanter="'+esc(c.id)+'">A atual está certa</button></span></div>').join("")+'</div>';
   if(!L0.length)h+='<div class="mvazio">Nenhum local encontrado'+(MP.q?' para “'+esc(MP.q)+'”':'')+'.</div>';
   else{h+='<div class="msec">No mapa ('+com.length+')</div>'+com.map(item).join("");
     if(sem.length)h+='<div class="msem"><span>📍 <b>'+sem.length+' sem posição no mapa.</b> Calcule pelo endereço ou clique em <b>Marcar no mapa</b> e aponte o lugar.</span><span><button type="button" class="btn sm" id="mpGeo">Calcular pelo endereço</button></span></div>'+sem.map(item).join("")}
@@ -3372,7 +3378,7 @@ async function abrirMapa(focoNome){const w=$("#mapaWrap");MP.open=true;w.classLi
       t.on("tileerror",()=>{if(++falhas>=4&&ci<camadas.length-1){MP.map.removeLayer(t);ci++;falhas=0;poe()}});t.on("tileload",()=>{falhas=0});t.addTo(MP.map);MP.tiles=t};poe();
     MP.map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
     MP.rotas=LL.layerGroup().addTo(MP.map);
-    MP.map.on("zoomend",mpNomesUpd);MP.map.on("click",e=>{if(MP.edit&&MP.edit.novo)mpColocaEm(e.latlng)});
+    MP.map.on("zoomend",mpNomesUpd);MP.map.on("click",e=>{if(MP.edit)mpColocaEm(e.latlng)});
     mpCamAplica();mpMarcadores();mpNomesUpd();mpAjustar();mrDesenha(false)}
   else{setTimeout(()=>MP.map.invalidateSize(),30);mpMarcadores()}
   if(MP.rotasOn)mpRotas();
@@ -3383,9 +3389,23 @@ function mpLocal(id){return[...S.locais.values()].find(l=>l._id===id)}
 function mpFoco(id){const l=mpLocal(id);if(!l)return;const m=MP.mk.get(id);if(!m||!MP.map)return;
   if(!MP.map.hasLayer(m))m.addTo(MP.map);if(innerWidth<=760)$("#mpSide").classList.add("mini");
   MP.map.setView(m.getLatLng(),Math.max(MP.map.getZoom(),15),{animate:true});setTimeout(()=>m.openPopup(),innerWidth<=760?250:120)}
+/* coordenada colada do Google Maps: "-19.937333, -44.075639", "19°56'14.4"S 44°04'32.3"W" ou um link do Maps (@lat,lng · !3dlat!4dlng · q=lat,lng) */
+function lerCoord(t){t=String(t||"").trim();let m=t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||t.match(/[?&](?:q|query|destination|ll)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i)||t.match(/(-?\d{1,2}\.\d{3,})\s*[,;\s]\s*(-?\d{1,3}\.\d{3,})/);
+  let la,lo;if(m){la=+m[1];lo=+m[2]}
+  else{const d=t.match(/(\d{1,2})\s*[°º]\s*(\d{1,2})\s*['′’]\s*(\d{1,2}(?:[.,]\d+)?)\s*(?:["″”]|'')?\s*([NS])[\s,;]+(\d{1,3})\s*[°º]\s*(\d{1,2})\s*['′’]\s*(\d{1,2}(?:[.,]\d+)?)\s*(?:["″”]|'')?\s*([EWOL])/i);
+    if(!d)return null;const v=(g,mi,x)=>+g+ +mi/60+ +String(x).replace(",",".")/3600;la=v(d[1],d[2],d[3])*(/s/i.test(d[4])?-1:1);lo=v(d[5],d[6],d[7])*(/[wo]/i.test(d[8])?-1:1)}
+  if(la>0&&la<35)la=-la;if(lo>0)lo=-lo; // Brasil: sul e oeste
+  if(!(la<-5&&la>-34&&lo<-28&&lo>-75))return null;return{lat:Math.round(la*1e6)/1e6,lng:Math.round(lo*1e6)/1e6}}
+function mpUsarColado(){if(!MP.edit)return;const c=lerCoord($("#mpBanCola").value);
+  if(!c){toast("Não entendi essa coordenada. No Google Maps: botão direito no lugar e clique nos números para copiar.");return}
+  MP.edit.colado=true;mpColocaEm(mpL().latLng(c.lat,c.lng));MP.map.setView([c.lat,c.lng],Math.max(MP.map.getZoom(),16));
+  $("#mpBanTxt").innerHTML='Coordenada do Google Maps colocada. Confira o pino e clique em <b>Salvar posição</b>.'}
 /* conferência com o Google Maps: roda sozinha ao abrir o mapa (no máximo a cada 10 min) */
 async function mpConferir(forcar){if(MP.confRodando||(!forcar&&MP.confT&&Date.now()-MP.confT<600000))return;MP.confRodando=true;
-  try{for(let i=0;i<4;i++){const r=await API.call("apiGeoConferir",[false]);MP.conf=r.divergentes||[];MP.confT=Date.now();if(MP.open)mpRender();if(!r.faltam)break}}
+  try{for(let i=0;i<4;i++){const r=await API.call("apiGeoConferir",[false]);MP.conf=r.divergentes||[];MP.confT=Date.now();
+      (r.corrigidos||[]).forEach(c=>{MP.corr=(MP.corr||[]).filter(x=>x.id!==c.id).concat([c]);const l=mpLocal(c.id);if(l)l._corrigido=true});
+      if((r.corrigidos||[]).length){toast("📍 Corrigi pelo Google Maps: "+r.corrigidos.map(c=>c.nome+" ("+String(c.km).replace(".",",")+" km)").join(", "));API.refresh()}
+      if(MP.open)mpRender();if(!r.faltam)break}}
   catch(e){console.info("conferência do mapa",e&&e.message)}finally{MP.confRodando=false}}
 function mpVerDois(id){const c=(MP.conf||[]).find(x=>x.id===id);const l=mpLocal(id);if(!c||!l||!MP.map)return;const LL=mpL();
   if(MP.gTmp)MP.gTmp.remove();
@@ -3396,7 +3416,7 @@ function mpVerDois(id){const c=(MP.conf||[]).find(x=>x.id===id);const l=mpLocal(
 function mpEditIni(l,novo){if(!guard())return;if(MP.edit)mpEditFim(false);MP.map.closePopup();const LL=mpL();
   MP.edit={id:l._id,novo:!!novo,pos:null,m:null};
   if(!novo){const m=MP.mk.get(l._id);MP.edit.m=m;MP.edit.orig=m.getLatLng();MP.edit.z=m.options.zIndexOffset||0;m.setZIndexOffset(2000);m.setIcon(mpIcon(l,true,true));m.dragging.enable();m.on("dragend",mpArrastou)}
-  $("#mpBanTxt").innerHTML=novo?'Clique no mapa onde fica <b>'+esc(l.nome)+'</b>':'Arraste o pino de <b>'+esc(l.nome)+'</b> até o lugar certo';
+  $("#mpBanTxt").innerHTML=(novo?'Onde fica <b>'+esc(l.nome)+'</b>?':'Posição de <b>'+esc(l.nome)+'</b>:')+' clique no mapa'+(novo?'':', arraste o pino')+' ou cole a coordenada do Google Maps (botão direito no lugar → clique nos números para copiar)';$("#mpBanCola").value="";
   $("#mpBanOk").disabled=true;$("#mpBanner").hidden=false;if(innerWidth<=760)$("#mpSide").classList.add("mini");}
 function mpArrastou(){if(!MP.edit)return;MP.edit.pos=MP.edit.m.getLatLng();$("#mpBanOk").disabled=false;$("#mpBanTxt").innerHTML='Nova posição de <b>'+esc((mpLocal(MP.edit.id)||{}).nome||"")+'</b>. Salvar?'}
 function mpColocaEm(ll){const LL=mpL();const l=mpLocal(MP.edit.id);if(!l)return;
@@ -3407,7 +3427,7 @@ function mpEditFim(salvou){const E=MP.edit;if(!E)return;MP.edit=null;$("#mpBanne
   mpRender()}
 async function mpSalvarPos(){const E=MP.edit;if(!E||!E.pos)return;const l=mpLocal(E.id);if(!l){mpEditFim(false);return}
   /* valida no Google Maps antes de gravar um pino posto à mão */
-  if(!E.confirmado&&l.endereco){$("#mpBanOk").disabled=true;$("#mpBanTxt").innerHTML='Conferindo com o Google Maps…';let c=null;
+  if(!E.confirmado&&!E.colado&&l.endereco){$("#mpBanOk").disabled=true;$("#mpBanTxt").innerHTML='Conferindo com o Google Maps…';let c=null;
     try{c=await API.call("apiGeoChecar",[{nome:l.nome,endereco:l.endereco,lat:E.pos.lat,lng:E.pos.lng}])}catch(e){}
     if(MP.edit!==E)return;$("#mpBanOk").disabled=false;
     if(c&&c.km!=null&&c.km>(c.gprec==="exato"?0.5:5)){E.confirmado=true;E.google=c;
@@ -3415,6 +3435,7 @@ async function mpSalvarPos(){const E=MP.edit;if(!E||!E.pos)return;const l=mpLoca
       $("#mpBanOk").textContent="Salvar mesmo assim";$("#mpBanG").hidden=false;return}}
   if(E.usarGoogle&&E.google)E.pos={lat:E.google.glat,lng:E.google.glng};
   const body={nome:l.nome,endereco:l.endereco,obs:l.obs||"",tipo:l.tipo||"",lat:Math.round(E.pos.lat*1e6)/1e6,lng:Math.round(E.pos.lng*1e6)/1e6,geoEnd:String(l.endereco||"").trim(),geoPrec:E.usarGoogle?(E.google.gprec==="exato"?"exato":"aproximado"):"manual"};
+  if((E.confirmado||E.colado)&&!E.usarGoogle)body.geoFixo=true; // a pessoa viu o aviso e confirmou: a correção automática respeita
   $("#mpBanOk").disabled=true;Object.assign(l,{lat:body.lat,lng:body.lng,geoEnd:body.geoEnd,geoPrec:body.geoPrec});
   const novo=E.novo;mpEditFim(true);
   try{await S.locCol.doc(l._id).set(body);toast("Posição de "+l.nome+" salva");if(novo)setTimeout(()=>mpFoco(l._id),60)}catch(e){writeErr(e)}}
@@ -3735,6 +3756,9 @@ $("#mpRotaRes").addEventListener("click",e=>{const mo=e.target.closest("[data-mp
   const b=e.target.closest("[data-mpday]");if(!b)return;const ds=$("#mpDia").value,t=b.dataset.mpday;fecharMapa();openDayRoute(ds,t)});
 $("#mpAjustar").addEventListener("click",()=>MP.map&&mpAjustar());
 $("#mpNomes").addEventListener("click",()=>{MP.nomes=!MP.nomes;mpNomesUpd()});
+$("#mpBanUsar").addEventListener("click",mpUsarColado);
+$("#mpBanCola").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();mpUsarColado()}});
+$("#mpBanCola").addEventListener("paste",()=>setTimeout(()=>{if(lerCoord($("#mpBanCola").value))mpUsarColado()},30));
 $("#mpBanG").addEventListener("click",()=>{if(MP.edit){MP.edit.usarGoogle=true;mpSalvarPos()}});
 $("#mpBanOk").addEventListener("click",mpSalvarPos);
 $("#mpBanNo").addEventListener("click",()=>mpEditFim(false));
@@ -3751,9 +3775,10 @@ $("#mpList").addEventListener("click",async e=>{
   const c=e.target.closest("[data-mpcol]");if(c){e.stopPropagation();const l=mpLocal(c.dataset.mpcol);if(l&&MP.map)mpEditIni(l,true);return}
   const it=e.target.closest("[data-mpi]");if(!it)return;const l=mpLocal(it.dataset.mpi);if(!l)return;
   if(!temCoord(l)){if(MP.map)mpEditIni(l,true);return}mpFoco(l._id)});
-$("#mpMapa").addEventListener("click",e=>{const b=e.target.closest("[data-mp]");if(!b)return;
+$("#mpMapa").addEventListener("click",async e=>{const b=e.target.closest("[data-mp]");if(!b)return;
   if(b.dataset.mp==="addrota"){const l=mpLocal(b.dataset.id);if(l)mrAddLocal(l);MP.map.closePopup();return}
   if(b.dataset.mp==="corrigir"){const l=mpLocal(b.dataset.id);if(l)mpEditIni(l,false);return}
+  if(b.dataset.mp==="desfazer"){if(!guard())return;b.disabled=true;try{const r=await API.call("apiGeoDecidir",[b.dataset.id,"desfazer"]);const l=mpLocal(b.dataset.id);if(l){Object.assign(l,{lat:r.lat,lng:r.lng,geoAntes:false});const m=MP.mk.get(l._id);if(m)m.setLatLng([r.lat,r.lng])}MP.map.closePopup();toast("Voltei para a posição anterior");API.refresh()}catch(x){toast(x&&x.message||"Não foi possível agora");b.disabled=false}return}
   if(b.dataset.mp==="rota"){const id=b.dataset.id;fecharMapa();openForm(id)}});
 $("#mpCarrega").addEventListener("click",e=>{if(e.target.closest("#mpTenta"))abrirMapa()});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!MP.open||juliaAberta())return;e.preventDefault();if(MP.edit)mpEditFim(false);else fecharMapa()});
@@ -4406,7 +4431,7 @@ async function saveLocal(oldId,nome,endereco,obs,tipo){
   const ex=S.locais.get(k);if(ex&&ex._id!==oldId){toast("Já existe um local com esse nome");return false}
   const old=oldId?[...S.locais].find(([,x])=>x._id===oldId):null;
   const body={nome,endereco,obs,tipo:tipo!==undefined?tipo:((old&&old[1].tipo)||"")};
-  if(old&&old[1].lat&&String(old[1].geoEnd||"")===String(endereco||"").trim())Object.assign(body,{lat:old[1].lat,lng:old[1].lng,geoEnd:old[1].geoEnd,geoPrec:old[1].geoPrec||""});
+  if(old&&old[1].lat&&String(old[1].geoEnd||"")===String(endereco||"").trim())Object.assign(body,{lat:old[1].lat,lng:old[1].lng,geoEnd:old[1].geoEnd,geoPrec:old[1].geoPrec||""},old[1].geoFixo?{geoFixo:true}:{});
   const sameKey=old&&old[0]===k;const id=sameKey?oldId:(ex?ex._id:k);
   if(old)S.locais.delete(old[0]);S.locais.set(k,Object.assign({_id:id},body));renderCad();
   try{await S.locCol.doc(id).set(body);if(old&&!sameKey&&oldId!==id)await S.locCol.doc(oldId).delete();if(!body.lat&&String(endereco||"").trim())geoAuto(nome);return true}catch(e){return writeErr(e)}
@@ -4790,7 +4815,9 @@ async function startData(){
   S.resCol=db.collection("residuos");S.motCol=db.collection("motoristas");S.cliCol=db.collection("clientes");
   [["cliCol","clientes","cliOk"]].forEach(([c,m,f])=>S[c].onSnapshot(snap=>{S[f]=true;S[m].clear();snap.docs.forEach(d=>{if(d.exists){const x=d.data()||{};if(x.nome)S[m].set(d.id,{nome:String(x.nome),obs:String(x.obs||"")})}});fillLists();if(CAD.open)renderCad()},()=>{if(S[f]!==true){S[f]=false;if(CAD.open)renderCad()}}));
   subscribeWeek();subscribeSeries();
-  S.locCol.onSnapshot(snap=>{S.locais.clear();snap.docs.forEach(d=>{if(d.exists){const x=d.data()||{};S.locais.set(locKey(x.nome)||d.id,{_id:d.id,nome:String(x.nome||""),endereco:String(x.endereco||""),obs:String(x.obs||""),tipo:String(x.tipo||""),lat:Number(x.lat)||null,lng:Number(x.lng)||null,geoEnd:String(x.geoEnd||""),geoPrec:String(x.geoPrec||"")})}});fillLists();if(CAD.open)renderCad();mpOnData()},()=>{});
+  /* conferência das posições com o Google Maps também sem abrir o mapa (1 vez a cada 12 h, em segundo plano) */
+  setTimeout(()=>{try{const k="agenda.geoConf";const t=+localStorage.getItem(k)||0;if(Date.now()-t>432e5){localStorage.setItem(k,String(Date.now()));mpConferir(true)}}catch(e){}},20000);
+  S.locCol.onSnapshot(snap=>{S.locais.clear();snap.docs.forEach(d=>{if(d.exists){const x=d.data()||{};S.locais.set(locKey(x.nome)||d.id,{_id:d.id,nome:String(x.nome||""),endereco:String(x.endereco||""),obs:String(x.obs||""),tipo:String(x.tipo||""),lat:Number(x.lat)||null,lng:Number(x.lng)||null,geoEnd:String(x.geoEnd||""),geoPrec:String(x.geoPrec||""),geoFixo:!!x.geoFixo,geoAntes:!!(x.geoConf&&((x.geoConf.antes&&x.geoConf.antes.lat!=null)||x.geoConf.corrigidoDe))})}});fillLists();if(CAD.open)renderCad();mpOnData()},()=>{});
   S.resCol.onSnapshot(snap=>{S.residuos.clear();snap.docs.forEach(d=>{if(d.exists){const x=d.data()||{};if(x.nome)S.residuos.set(d.id,{nome:String(x.nome),obs:String(x.obs||""),classe:String(x.classe||"")})}});fillLists();if(CAD.open)renderCad()},()=>{});
   S.motCol.onSnapshot(snap=>{S.motoristas.clear();snap.docs.forEach(d=>{if(d.exists){const x=d.data()||{};if(x.nome)S.motoristas.set(d.id,{nome:String(x.nome),caminhao:String(x.caminhao||""),telefone:String(x.telefone||""),pagamento:String(x.pagamento||"")})}});fillLists();if(CAD.open)renderCad()},()=>{});
   S.cfgDoc.onSnapshot(d=>{S.cfg=d.exists?Object.assign({},d.data()||{}):{};S.patio=String(S.cfg.patio||"");render();if(CAD.open)renderCad();if(!S.cfgOk){S.cfgOk=true;seedV5()}},()=>{});
