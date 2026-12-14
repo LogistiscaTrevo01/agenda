@@ -322,6 +322,8 @@ body.colando .toast,body.colando .undobar{bottom:120px}
 .jpanel .iamsg{max-width:96%;font-size:13.5px}
 .jpanel .iachips{gap:5px}.jpanel .iachips button{font-size:12px;padding:4px 9px}
 .mconf{margin:6px 8px 10px;padding:10px;border:1px solid #f0b429;border-radius:10px;background:rgba(240,180,41,.08)}
+.ecoord{margin-top:6px;font-size:12.5px}.fixpill,.rodpill{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:1px}
+.fixpill{background:rgba(46,139,62,.14);color:#2e8b3e}.rodpill{background:rgba(240,180,41,.18);color:#b07a00}
 .mconf.ok{border-color:#2e8b3e;background:rgba(46,139,62,.08)}
 .mconfh{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.mconfh small{opacity:.75}
 .mconfi{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px dashed rgba(240,180,41,.4)}.mconfi small{opacity:.85;line-height:1.35}
@@ -950,6 +952,16 @@ body.mapopen .jpanel{z-index:60}
 .plfoot .hint{flex-basis:100%}
 .pldica{background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:10px;padding:10px 12px;font-size:13.5px;margin:6px 0}
 .pldica[hidden]{display:none}
+
+/* v9.30 · celular: botões longos quebram linha e alvos de toque maiores (sem mudar o visual) */
+@media (max-width:600px){
+  .cadbar .btn{white-space:normal;text-align:left;height:auto;min-height:36px;line-height:1.25;padding-top:7px;padding-bottom:7px;max-width:100%}
+}
+@media (pointer:coarse){
+  .gpin::after,.lhmap::after{content:"";position:absolute;inset:-9px}
+  #undoClose{min-width:44px;min-height:40px}
+  .iachips button{min-height:36px;padding:6px 11px}
+}
 </style>
 </head>
 <body>
@@ -1449,6 +1461,9 @@ const API_URL="https://script.google.com/macros/s/AKfycbzl0lc4Qcpgj-CH4VW7syP6nr
 const TK="agenda.token";
 let memTok="";
 function getTok(){try{return localStorage.getItem(TK)||sessionStorage.getItem(TK)||memTok}catch(e){return memTok}}
+/* acesso de motorista (só leitura): abre a tela própria dele */
+(function(){try{const t=(localStorage.getItem(TK)||sessionStorage.getItem(TK)||"").split(".")[0];if(!t)return;
+  const c=JSON.parse(atob(t.replace(/-/g,"+").replace(/_/g,"/")));if(c&&c.papel==="motorista")location.replace("motorista.html")}catch(e){}})();
 function setTok(t,keep){memTok=t||"";try{localStorage.removeItem(TK);sessionStorage.removeItem(TK);if(t)(keep?localStorage:sessionStorage).setItem(TK,t)}catch(e){}}
 function mapErr(e){const m=String(e&&e.message||e||"");
   if(/^AUTH/.test(m))return{code:"auth",message:"Sua sessão terminou. Entre novamente."};
@@ -3141,6 +3156,8 @@ $("#sOut").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("
 /* ---------- distâncias estimadas (linha reta x 1,35; 30 km/h na cidade) ---------- */
 const GEO_F=1.35,GEO_V=30;
 const temCoord=l=>!!(l&&l.lat&&l.lng&&String(l.geoEnd||"")===String(l.endereco||"").trim());
+/* endereço "BR-040, km 523": o Google não acha pelo endereço; precisa de coordenada colada ou pino confirmado */
+const rodoviaSemCoord=l=>!!(l&&/\bkm\.?\s*\d/i.test(String(l.endereco||""))&&!(l.geoFixo&&temCoord(l)));
 function locCoord(nome,end){const l=S.locais.get(locKey(nome));if(temCoord(l))return l;if(end){const e=String(end).trim();for(const x of S.locais.values())if(temCoord(x)&&x.endereco.trim()===e)return x}return null}
 function kmEst(a,b){if(!a||!b)return null;const R=6371,r=x=>x*Math.PI/180;const dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);
   const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(h))*GEO_F*10)/10}
@@ -3339,6 +3356,7 @@ function mpRenderLista(){const L0=mpLista();const com=L0.filter(temCoord),sem=L0
     return'<button type="button" class="mitem'+(MP.sel===l._id?" sel":"")+'" data-mpi="'+esc(l._id)+'"><span class="mdot" style="background:'+MP_COR[t]+'"></span><span class="mtx"><b>'+esc(l.nome)+'</b><small>'+esc(l.endereco||"sem endereço")+'</small></span>'+
       (ok?(mpAprox(l)?'<span class="mbadge" title="O Google achou só a região">aproximado</span>':(u&&u.size?'<span class="mbadge rot" title="Rotas nesta semana">'+u.size+' rota'+(u.size>1?"s":"")+'</span>':'')):'<span class="btn sm" data-mpcol="'+esc(l._id)+'">Marcar no mapa</span>')+'</button>'};
   let h="";const cf=(MP.conf||[]).filter(c=>mpLocal(c.id));
+  {const rv=[...S.locais.values()].filter(rodoviaSemCoord);if(rv.length&&!MP.q)h+='<div class="mconf"><div class="mconfh">⚠️ <b>'+rv.length+' '+(rv.length>1?'locais de rodovia':'local de rodovia')+' sem posição fixa</b><small>O Google não acha "km" de rodovia pelo endereço. Confira cada um: se o pino estiver errado, clique em Corrigir e cole a coordenada do Google Maps.</small></div>'+rv.map(l=>{const c=temCoord(l);return'<div class="mconfi"><b>'+esc(l.nome)+'</b><small>'+esc(l.endereco)+(c?'':' · <b>sem pino no mapa</b>')+'</small><span>'+(c?'<button type="button" class="btn sm" data-gcfoco="'+esc(l._id)+'">Ver no mapa</button>':'')+'<button type="button" class="btn sm primary" data-gcfix="'+esc(l._id)+'">'+(c?'Corrigir':'Pôr no mapa')+'</button>'+(c?'<button type="button" class="btn sm" data-gcok="'+esc(l._id)+'">Está certo</button>':'')+'</span></div>'}).join("")+'</div>'}
   if((MP.corr||[]).length&&!MP.q)h+='<div class="mconf ok"><div class="mconfh">✅ <b>Corrigido automaticamente pelo Google Maps</b><small>'+MP.corr.map(c=>esc(c.nome)+' (estava a '+String(c.km).replace(".",",")+' km)').join(" · ")+'</small></div></div>';
   if(cf.length&&!MP.q)h+='<div class="mconf"><div class="mconfh">⚠️ <b>'+cf.length+' '+(cf.length>1?"locais":"local")+' fora do lugar que o Google Maps indica</b><small>Confira antes de programar rotas.</small></div>'+cf.map(c=>'<div class="mconfi"><b>'+esc(c.nome)+'</b><small>O pino está a <b>'+String(c.km).replace(".",",")+' km</b> de onde o Google põe o endereço'+(c.gend?' ('+esc(c.gend)+')':'')+(c.manual?' · o pino foi ajustado à mão':'')+'</small><span><button type="button" class="btn sm" data-gcver="'+esc(c.id)+'">Ver os dois</button><button type="button" class="btn sm primary" data-gcgoogle="'+esc(c.id)+'">Usar a do Google</button><button type="button" class="btn sm" data-gcmanter="'+esc(c.id)+'">A atual está certa</button></span></div>').join("")+'</div>';
   if(!L0.length)h+='<div class="mvazio">Nenhum local encontrado'+(MP.q?' para “'+esc(MP.q)+'”':'')+'.</div>';
@@ -3764,6 +3782,10 @@ $("#mpBanOk").addEventListener("click",mpSalvarPos);
 $("#mpBanNo").addEventListener("click",()=>mpEditFim(false));
 $("#mpList").addEventListener("click",async e=>{
   const gv=e.target.closest("[data-gcver]");if(gv){mpVerDois(gv.dataset.gcver);return}
+  const gf=e.target.closest("[data-gcfix],[data-gcfoco]");if(gf){const l=mpLocal(gf.dataset.gcfix||gf.dataset.gcfoco);if(!l||!MP.map)return;if(gf.dataset.gcfix)mpEditIni(l,!temCoord(l));else mpFoco(l._id);return}
+  const gk=e.target.closest("[data-gcok]");if(gk){const l=mpLocal(gk.dataset.gcok);if(!l||!temCoord(l)||!guard())return;gk.disabled=true;
+    const body={nome:l.nome,endereco:l.endereco,obs:l.obs||"",tipo:l.tipo||"",lat:l.lat,lng:l.lng,geoEnd:String(l.endereco||"").trim(),geoPrec:"manual",geoFixo:true};
+    try{await S.locCol.doc(l._id).set(body);l.geoFixo=true;l.geoPrec="manual";toast("Posição de "+l.nome+" confirmada");mpRender()}catch(x){writeErr(x);gk.disabled=false}return}
   const gg=e.target.closest("[data-gcgoogle],[data-gcmanter]");if(gg){if(!guard())return;const id=gg.dataset.gcgoogle||gg.dataset.gcmanter;const ac=gg.dataset.gcgoogle?"google":"manter";
     gg.disabled=true;try{const r=await API.call("apiGeoDecidir",[id,ac]);MP.conf=(MP.conf||[]).filter(c=>c.id!==id);const l=mpLocal(id);
       if(l&&ac==="google"){Object.assign(l,{lat:r.lat,lng:r.lng,geoPrec:"exato"});const m=MP.mk.get(id);if(m)m.setLatLng([r.lat,r.lng])}
@@ -4426,12 +4448,14 @@ async function cadDel(col,id){
   const[map,c]=CADMAP(col);
   map.delete(id);fillLists();if(CAD.open)renderCad();try{await c.doc(id).delete();return true}catch(e){return writeErr(e)}
 }
-async function saveLocal(oldId,nome,endereco,obs,tipo){
+async function saveLocal(oldId,nome,endereco,obs,tipo,coord){
   const k=locKey(nome);if(!k){toast("Informe o nome do local");return false}
   const ex=S.locais.get(k);if(ex&&ex._id!==oldId){toast("Já existe um local com esse nome");return false}
   const old=oldId?[...S.locais].find(([,x])=>x._id===oldId):null;
   const body={nome,endereco,obs,tipo:tipo!==undefined?tipo:((old&&old[1].tipo)||"")};
-  if(old&&old[1].lat&&String(old[1].geoEnd||"")===String(endereco||"").trim())Object.assign(body,{lat:old[1].lat,lng:old[1].lng,geoEnd:old[1].geoEnd,geoPrec:old[1].geoPrec||""},old[1].geoFixo?{geoFixo:true}:{});
+  if(coord!==false&&old&&old[1].lat&&String(old[1].geoEnd||"")===String(endereco||"").trim())Object.assign(body,{lat:old[1].lat,lng:old[1].lng,geoEnd:old[1].geoEnd,geoPrec:old[1].geoPrec||""},old[1].geoFixo?{geoFixo:true}:{});
+  /* coordenada colada no cadastro: vale sempre (pino fixo; nada automático mexe nele) */
+  if(coord)Object.assign(body,{lat:coord.lat,lng:coord.lng,geoEnd:String(endereco||"").trim(),geoPrec:"manual",geoFixo:true});
   const sameKey=old&&old[0]===k;const id=sameKey?oldId:(ex?ex._id:k);
   if(old)S.locais.delete(old[0]);S.locais.set(k,Object.assign({_id:id},body));renderCad();
   try{await S.locCol.doc(id).set(body);if(old&&!sameKey&&oldId!==id)await S.locCol.doc(oldId).delete();if(!body.lat&&String(endereco||"").trim())geoAuto(nome);return true}catch(e){return writeErr(e)}
@@ -4504,8 +4528,8 @@ function renderCad(){
     const list=[...S.locais.values()].filter(x=>x.nome!=="Galpão Trevo"&&(!CAD.soDst||x.tipo==="destino")).sort((a,b)=>a.nome.localeCompare(b.nome,"pt"));
     const dchk=on=>'<label class="dchk"><input type="checkbox" id="eDst"'+(on?' checked':'')+'> É destino</label>';
     const dpill=x=>x.tipo==="destino"?' <span class="dpill" title="Aparece na lista de Destino da rota">'+ic("flag")+' destino</span>':'';
-    const row=(x)=>{const id=x?x._id:"";if(ed&&ed.id===id)return'<tr data-edit="1"><td><input id="eNome" value="'+esc(x?x.nome:"")+'" placeholder="Nome do local (ex.: Hermes – Aimorés)">'+dchk(x?x.tipo==="destino":!!ed.dst)+'</td><td><input id="eEnd" value="'+esc(x?x.endereco:"")+'" placeholder="Rua, nº, bairro, cidade"></td><td><input id="eObs" value="'+esc(x?x.obs:"")+'" placeholder="Ex.: portaria 2, horário"></td><td>'+(x?usoHtml("locais",x.nome):"")+'</td><td class="act">'+editBtns+'</td></tr>';
-      return'<tr data-k="'+esc(norm(x.nome+" "+x.endereco+" "+x.obs+(x.tipo==="destino"?" destino":"")))+'"><td><b>'+esc(x.nome)+'</b>'+dpill(x)+(x.endereco?(temCoord(x)?' <button type="button" class="usolink" data-act="viz" data-id="'+esc(x._id)+'" title="Lugares mais perto">perto ▾</button>':'<span class="nocoord" title="Clique em Calcular coordenadas">sem coordenada</span>'):'')+(CAD.viz===x._id?vizHtml(x):'')+'</td><td>'+(x.endereco?'<span class="addr">'+esc(x.endereco)+'</span>':'<span class="noaddr">sem endereço</span>')+'</td><td class="addr">'+esc(x.obs)+'</td><td data-l="Usado em">'+usoHtml("locais",x.nome)+'</td><td class="act">'+actBtns(id,x.endereco?'<a class="btn sm" target="_blank" rel="noopener" href="'+esc(mapsSearch(x.endereco))+'" title="Ver no Google Maps">'+PIN_S+'</a> ':'')+'</td></tr>'};
+    const row=(x)=>{const id=x?x._id:"";if(ed&&ed.id===id)return'<tr data-edit="1"><td><input id="eNome" value="'+esc(x?x.nome:"")+'" placeholder="Nome do local (ex.: Hermes – Aimorés)">'+dchk(x?x.tipo==="destino":!!ed.dst)+'</td><td><input id="eEnd" value="'+esc(x?x.endereco:"")+'" placeholder="Rua, nº, bairro, cidade"><input id="eCoord" class="ecoord" value="'+esc(x&&x.geoFixo&&x.lat&&x.lng?x.lat+", "+x.lng:"")+'" data-ini="'+esc(x&&x.geoFixo&&x.lat&&x.lng?x.lat+", "+x.lng:"")+'" placeholder="📍 Coordenada do Google Maps (opcional: vale mais que o endereço)" title="No Google Maps: botão direito no lugar e clique nos números para copiar. Cole aqui."></td><td><input id="eObs" value="'+esc(x?x.obs:"")+'" placeholder="Ex.: portaria 2, horário"></td><td>'+(x?usoHtml("locais",x.nome):"")+'</td><td class="act">'+editBtns+'</td></tr>';
+      return'<tr data-k="'+esc(norm(x.nome+" "+x.endereco+" "+x.obs+(x.tipo==="destino"?" destino":"")))+'"><td><b>'+esc(x.nome)+'</b>'+dpill(x)+(x.geoFixo&&temCoord(x)?' <span class="fixpill" title="Posição colada/confirmada: nada automático mexe nela">📍 fixa</span>':(rodoviaSemCoord(x)?' <span class="rodpill" title="O Google não acha km de rodovia pelo endereço: clique em Editar e cole a coordenada do Google Maps">⚠️ rodovia: cole a coordenada</span>':''))+(x.endereco?(temCoord(x)?' <button type="button" class="usolink" data-act="viz" data-id="'+esc(x._id)+'" title="Lugares mais perto">perto ▾</button>':'<span class="nocoord" title="Clique em Calcular coordenadas">sem coordenada</span>'):'')+(CAD.viz===x._id?vizHtml(x):'')+'</td><td>'+(x.endereco?'<span class="addr">'+esc(x.endereco)+'</span>':'<span class="noaddr">sem endereço</span>')+'</td><td class="addr">'+esc(x.obs)+'</td><td data-l="Usado em">'+usoHtml("locais",x.nome)+'</td><td class="act">'+actBtns(id,x.endereco?'<a class="btn sm" target="_blank" rel="noopener" href="'+esc(mapsSearch(x.endereco))+'" title="Ver no Google Maps">'+PIN_S+'</a> ':'')+'</td></tr>'};
     h+='<div class="cscroll"><table class="ctable"><thead><tr><th>Local</th><th>Endereço</th><th>Observação</th><th>Usado em</th><th></th></tr></thead><tbody>'+(ed&&ed.id===""?row(null):"")+list.map(row).join("")+'</tbody></table>'+(list.length?'':'<p class="cempty">Nenhum local salvo ainda.</p>')+'</div>';
     const sc=semCadastro("locais",list.map(x=>x.nome));
     const todos=[...S.locais.values()].map(x=>x.nome);
@@ -4640,7 +4664,11 @@ $("#cBody").addEventListener("click",async e=>{
     const eid=CAD.edit&&CAD.edit.id;let ok;
     if(tab==="locais"){const old=eid?[...S.locais.values()].find(x=>x._id===eid):null;const end=($("#eEnd").value||"").trim();
       const dst=$("#eDst")&&$("#eDst").checked?"destino":"";
-      ok=await saveLocal(eid||null,nome,end,($("#eObs").value||"").trim(),dst);
+      const ec=$("#eCoord"),ctx=(ec&&ec.value||"").trim(),cIni=ec&&ec.dataset.ini||"";
+      /* coordenada que já estava lá + endereço trocado: vale o endereço novo; campo apagado: tira a posição fixa */
+      let coord=ctx?lerCoord(ctx):(cIni?false:null);if(ctx&&ctx===cIni&&old&&old.endereco!==end)coord=false;
+      if(ctx&&!coord&&coord!==false){toast("Não entendi a coordenada. No Google Maps: botão direito no lugar e clique nos números para copiar.");$("#eCoord").focus();return}
+      ok=await saveLocal(eid||null,nome,end,($("#eObs").value||"").trim(),dst,coord);
       if(ok&&old&&(old.nome!==nome||old.endereco!==end))await propagar("local",old.nome,nome,old.endereco!==end?{enderecoDe:old.endereco,enderecoPara:end}:{});
       if(ok&&old&&old.nome!==nome&&(dst||old.tipo==="destino"))await propagar("destino",old.nome,nome);
       if(ok!==false)fillLists()}
@@ -4784,7 +4812,9 @@ $("#lForm").addEventListener("submit",async e=>{e.preventDefault();
   const u=$("#lUser").value.trim(),p=$("#lPass").value;const er=$("#lErr");
   if(!u||!p){er.textContent="Preencha usuário e senha.";er.classList.add("show");return}
   const btn=$("#lGo");btn.disabled=true;btn.textContent="Entrando…";
-  try{const v=await API.login(u,p,$("#lKeep").checked);try{localStorage.setItem("agenda.user",v&&v.usuario||u)}catch(x){}
+  try{const v=await API.login(u,p,$("#lKeep").checked);
+    if(v&&v.papel==="motorista"){try{localStorage.setItem("agenda.token",v.token);sessionStorage.removeItem("agenda.token");localStorage.setItem("mot.cam",v.caminhao==="Poliguindaste"?"Poliguindaste":"Baú")}catch(x){}location.replace("motorista.html");return}
+    try{localStorage.setItem("agenda.user",v&&v.usuario||u)}catch(x){}
     $("#lPass").value="";hideLogin();
     if(!S.started)startData();else{S.subWeek=null;subscribeWeek();API.refresh()}}
   catch(x){er.textContent=x&&((x.code==="login"||x.code==="config")?x.message:(x.code==="invalid_request"||x.code==="old")?MSG_OLD:x.message)||"Não foi possível entrar.";er.classList.add("show");$("#lPass").select()}
@@ -4795,7 +4825,7 @@ $("#btnLogout").addEventListener("click",()=>{API.logout();location.reload()});
 /* ---------- atualização automática da tela ----------
    Ao abrir, confere se existe uma versão mais nova desta página no GitHub.
    Se existir, baixa e recarrega sozinha, sem precisar de Ctrl+Shift+R. */
-const VERSAO_TELA="9.18";
+const VERSAO_TELA="9.30";
 (async()=>{try{if(location.protocol!=="https:")return;
   const r=await fetch(location.pathname,{cache:"reload",credentials:"omit"});if(!r.ok)return;
   const m=(await r.text()).match(/const VERSAO_TELA="([^"]+)"/);
