@@ -17,47 +17,49 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Mesma identidade da Agenda de Rotas: azul-marinho, amarelo e verde da Trevo, faixa tricolor e o laço da marca. */
+/* 9.34: a tela do motorista usa a MESMA grade de cards da agenda (semana e dia, Baú e Poli lado a lado),
+   só para ver. Tocar num card abre os detalhes: paradas, Google Maps/Waze, MTR, orientações e anexos. */
 :root{
-  --navy:#241F59;--navy-2:#1a1645;--navy-3:#16123d;--roxo:#4a43a8;--amarelo:#FDB913;--verde:#00AE42;
-  --bg:#f4f4f8;--surface:#fff;--surface-2:#f8f8fb;--ink:#1d1b3a;--muted:#5f5e78;--line:#e0dfea;--line-soft:#efeef5;
+  --navy:#241F59;--navy-2:#1a1645;--roxo:#4a43a8;--amarelo:#FDB913;--verde:#00AE42;
+  --top:#241F59;--bg:#f4f4f8;--surface:#fff;--surface-2:#f8f8fb;--ink:#1d1b3a;--muted:#5f5e78;--line:#e0dfea;--line-soft:#efeef5;
+  --accent:#241F59;--accent-soft:#ebeaf6;--hoje:rgba(253,185,19,.09);
   --bau:#c6ebbe;--bau-edge:#2e8b3e;--bau-ink:#13471f;--bau-done:#eaf6e7;
   --poli:#d3e5f9;--poli-edge:#1f6fc5;--poli-ink:#0b3a6e;--poli-done:#ecf3fc;
-  --rota:#fff3cf;--rota-edge:#c98a00;--rota-ink:#5c3d00;
-  --danger:#c4262e;--danger-soft:#fde3e5;
+  --rota:#ffe7a3;--rota-edge:#c98a00;--rota-ink:#5c3d00;
+  --danger:#c4262e;--danger-soft:#fde3e5;--ok:#2e8b3e;
+  --cancel:#d92d20;--cancel-edge:#7a1610;--cancel-ink:#fff;--night:rgba(30,50,80,.045);
   --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06);
   --tri:linear-gradient(90deg,var(--verde) 0 33.3%,var(--amarelo) 33.3% 66.6%,var(--roxo) 66.6%);
-  --raio:14px;--toque:48px;
   --f:"Poppins","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
   --fc:"Barlow Semi Condensed","Arial Narrow","Segoe UI",system-ui,sans-serif;
-  color-scheme:light;
+  --hour:64px;color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#12111f;--surface:#1b1a2e;--surface-2:#211f36;--ink:#ebeaf5;--muted:#a3a1bd;--line:#302e4a;--line-soft:#26243d;
+  --top:#1a1645;--bg:#12111f;--surface:#1b1a2e;--surface-2:#211f36;--ink:#ebeaf5;--muted:#a3a1bd;--line:#302e4a;--line-soft:#26243d;
+  --accent:#FDB913;--accent-soft:#2f2a1a;--hoje:rgba(253,185,19,.07);
   --bau:#244a2a;--bau-edge:#5cc26c;--bau-ink:#d6f3d9;--bau-done:#1c2e21;
   --poli:#1f3a5c;--poli-edge:#5fa4ec;--poli-ink:#d8e8fb;--poli-done:#1a2737;
-  --rota:#3a2f12;--rota-edge:#e4b23a;--rota-ink:#fff0c7;
-  --danger:#f0646b;--danger-soft:#3d1d21;
+  --rota:#5a4512;--rota-edge:#e4b23a;--rota-ink:#fff0c7;
+  --danger:#f0646b;--danger-soft:#3d1d21;--ok:#5cc26c;
+  --cancel:#c8281d;--cancel-edge:#ff8a80;--night:rgba(0,0,0,.18);
   --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);color-scheme:dark}}
 *{box-sizing:border-box}
+html,body{height:100%;margin:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;font-family:var(--f);font-size:15px;line-height:1.45;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f);-webkit-font-smoothing:antialiased}
 button,a.btn,input{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
-.num{font-family:var(--fc);font-variant-numeric:tabular-nums}
 
 /* ---------- entrada (igual à tela de login da agenda) ---------- */
 #entrar{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px 40px;overflow:hidden;
-  background:radial-gradient(900px 600px at 15% 0%,#3a3388 0%,var(--navy) 50%,var(--navy-3) 100%)}
+  background:radial-gradient(900px 600px at 15% 0%,#3a3388 0%,var(--navy) 50%,#16123d 100%)}
 #entrar::before{content:"";position:absolute;width:min(80vw,620px);aspect-ratio:1;right:-18%;bottom:-16%;background:url(favicon.png) center/contain no-repeat;opacity:.13;pointer-events:none}
 #entrar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--tri)}
 .elogo{height:104px;width:auto;position:relative;z-index:1}
 .ecaixa{position:relative;z-index:1;width:100%;max-width:390px;background:var(--surface);border-radius:16px;padding:24px 22px 20px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
-.ecaixa h1{display:flex;align-items:center;gap:10px;font-size:22px;line-height:1.15;margin:0 0 4px}
-.ecaixa h1 svg{width:34px;height:24px;color:var(--navy);flex:none}
-@media (prefers-color-scheme:dark){.ecaixa h1 svg{color:var(--amarelo)}}
+.ecaixa h1{font-size:22px;line-height:1.15;margin:0 0 4px}
 .ecaixa>p{margin:0 0 18px;color:var(--muted);font-size:14px}
 .campo{display:block;margin-bottom:12px}
 .campo span{display:block;font-weight:600;font-size:14px;margin-bottom:5px}
@@ -68,86 +70,125 @@ button{cursor:pointer}
 .btn-entrar{width:100%;height:52px;border:0;border-radius:10px;background:var(--amarelo);color:var(--navy);font-weight:700;font-size:17px}
 .btn-entrar:disabled{opacity:.6}
 .erro{color:var(--danger);font-weight:600;margin:10px 0 0;min-height:1.4em;font-size:14px}
-.erodape{margin:6px 0 0;font-size:12px;color:var(--muted);text-align:center}
 
-/* ---------- topo ---------- */
-.topo{position:sticky;top:0;z-index:20;color:#fff;padding:calc(8px + env(safe-area-inset-top)) 14px 0;overflow:hidden;
-  background:radial-gradient(700px 260px at 0% 0%,#352f80 0%,var(--navy) 55%,var(--navy-2) 100%)}
-.topo::before{content:"";position:absolute;width:260px;aspect-ratio:1;right:-70px;top:-70px;background:url(favicon.png) center/contain no-repeat;opacity:.09;pointer-events:none}
-.topo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--tri)}
-.topo>*{position:relative}
-.topo-l1{display:flex;align-items:center;gap:10px;min-height:46px}
+/* ---------- app: mesmo esqueleto da agenda (topo, barra, resumo, grade) ---------- */
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+.top{position:relative;flex:none;background:var(--top);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 14px 12px;display:flex;align-items:center;gap:10px}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--tri)}
 .marca{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
-.marca img{height:44px;width:auto;display:block;margin:-8px -6px -8px -8px;flex:none}
-.marca .ltxt{font-weight:700;font-size:16px}
-.marca i{width:2px;height:28px;background:var(--amarelo);border-radius:2px;flex:none}
+.marca img{height:50px;width:auto;display:block;margin:-10px -4px -10px -6px;flex:none}
+.marca .ltxt{font-weight:700;font-size:17px}
+.marca i{width:2px;height:30px;background:var(--amarelo);border-radius:2px;flex:none}
 .marca div{min-width:0;line-height:1.15}
-.marca b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.marca b{display:block;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .marca small{display:block;font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.caminhoes{display:flex;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:11px;padding:3px;flex:none}
-.caminhoes button{display:flex;align-items:center;gap:6px;border:0;background:none;color:#fff;font-weight:600;font-size:14px;height:40px;padding:0 11px;border-radius:8px}
-.caminhoes button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--bau-edge);box-shadow:0 0 0 2px rgba(255,255,255,.5)}
-.caminhoes button[data-c="Poliguindaste"]::before{background:var(--poli-edge)}
-.caminhoes button[aria-pressed="true"]{background:#fff;color:var(--navy)}
-.icone{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;width:44px;height:44px;border-radius:11px;display:grid;place-items:center;flex:none;padding:0}
-.icone svg{width:21px;height:21px}
+.tbtn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;border-radius:9px;min-height:40px;padding:0 12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;flex:none;text-decoration:none}
+.tbtn svg{width:18px;height:18px}
+.tbtn.am{background:var(--amarelo);border-color:var(--amarelo);color:var(--navy);font-weight:700}
 
-/* semana: setas, mês, hoje e calendário */
-.semana{display:flex;align-items:center;gap:6px;margin-top:8px}
-.semana .icone{width:40px;height:40px}
-.mes{flex:1;min-width:0;text-align:center;line-height:1.15}
-.mes b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mes small{font-size:12px;opacity:.75}
-.hoje{border:0;background:var(--amarelo);color:var(--navy);font-weight:700;font-size:14px;height:40px;padding:0 13px;border-radius:10px;flex:none}
-.cal{position:relative}
-.cal input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
-.dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:10px 0 14px}
-.dia{border:1px solid transparent;background:rgba(255,255,255,.08);color:#fff;border-radius:11px;min-height:64px;padding:5px 2px 6px;text-align:center;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:2px}
-.dia span{font-size:11.5px;opacity:.8;text-transform:capitalize}
-.dia b{font-family:var(--fc);font-size:24px;font-weight:700;line-height:1}
-.dia i{display:flex;gap:3px;height:9px;align-items:center;font-style:normal;font-size:10px;font-weight:700}
-.dia i u{width:6px;height:6px;border-radius:50%;background:var(--verde);text-decoration:none}
-.poliOn .dia i u{background:#6fb2ff}
-.dia.hj{border-color:var(--amarelo)}
-.dia.passado{opacity:.75}
-.dia[aria-pressed="true"]{background:var(--amarelo);color:var(--navy);opacity:1;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.dia[aria-pressed="true"] span{opacity:1}
-.dia[aria-pressed="true"] i u{background:var(--navy)}
+.bar{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;min-height:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;white-space:nowrap;color:var(--ink);text-decoration:none}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.ico{width:40px;padding:0}
+.btn.cheio{background:var(--navy);border-color:var(--navy);color:#fff}
+@media (prefers-color-scheme:dark){.btn.cheio{background:var(--amarelo);border-color:var(--amarelo);color:var(--navy)}}
+.range{font:700 18px/1.15 var(--f);margin:0 4px;min-width:0;flex:1 1 200px;text-wrap:balance}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none}
+.seg button{border:0;background:var(--surface);min-height:38px;padding:0 13px;font-weight:600;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.seg.cam button[data-cam="Baú"][aria-pressed="true"]{background:var(--bau);color:var(--bau-ink)}
+.seg.cam button[data-cam="Poliguindaste"][aria-pressed="true"]{background:var(--poli);color:var(--poli-ink)}
+.datein{position:relative;width:40px;height:40px;flex:none}
+.datein input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.datein span{position:absolute;inset:0;border:1px solid var(--line);border-radius:9px;display:grid;place-items:center;pointer-events:none;background:var(--surface)}
+.datein svg{width:18px;height:18px}
 
-/* ---------- conteúdo ---------- */
-.palco{max-width:1320px;margin:0 auto;padding:14px 12px calc(98px + env(safe-area-inset-bottom))}
-.resumo{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:2px 2px 10px}
-.resumo h2{font-size:21px;line-height:1.15;margin:0;flex:1 1 220px;font-weight:700}
-.resumo h2 small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:2px}
-.voltar{min-height:40px!important}
-.kpis{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 12px;padding:2px 12px 4px}
-.kpis::-webkit-scrollbar{display:none}
-.kpi{flex:none;display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--edge,var(--bau-edge));border-radius:10px;padding:7px 13px;box-shadow:var(--shadow)}
-.kpi b{font-family:var(--fc);font-size:23px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
-.kpi span{color:var(--muted);font-size:12px;line-height:1.2}
-.poliOn .kpi{--edge:var(--poli-edge)}
-.kpi.am{--edge:var(--amarelo)}
-.atualiza{font-size:12.5px;color:var(--muted);margin:0 2px 12px;display:flex;align-items:center;gap:6px}
-.atualiza::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--verde);flex:none}
-.atualiza.off{color:var(--danger);font-weight:600}
-.atualiza.off::before{background:var(--danger)}
-.vazio{position:relative;overflow:hidden;background:var(--surface);border:1px dashed var(--line);border-radius:var(--raio);padding:34px 20px;text-align:center;color:var(--muted)}
-.vazio::after{content:"";position:absolute;width:150px;aspect-ratio:1;right:-30px;bottom:-40px;background:url(favicon.png) center/contain no-repeat;opacity:.08}
-.vazio b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.summary{flex:none;display:flex;gap:8px;padding:10px 14px;overflow-x:auto;scrollbar-width:none;align-items:stretch}
+.summary::-webkit-scrollbar{display:none}
+.kpi{flex:none;display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--edge,var(--line));border-radius:10px;padding:6px 12px;box-shadow:var(--shadow);text-align:left;color:var(--ink)}
+.kpi b{font:700 22px/1 var(--fc);font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:12.5px;line-height:1.2}
+.kpi.bau{--edge:var(--bau-edge)}.kpi.poli{--edge:var(--poli-edge)}.kpi.am{--edge:var(--amarelo)}
+.kpi.aviso{--edge:var(--amarelo);background:var(--rota);color:var(--rota-ink);font-weight:600;cursor:pointer}
+.kpi.aviso span{color:inherit}
+.kpi.off{--edge:var(--danger);background:var(--danger-soft)}.kpi.off span{color:var(--danger);font-weight:600}
+.legend{display:flex;gap:10px;align-items:center;margin-left:auto;font-size:12.5px;color:var(--muted);flex:none}
+.lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.lg i{width:14px;height:14px;border-radius:3px;display:inline-block;border-left:3px solid}
+@media (max-width:1180px){.legend{display:none}}
 
-/* cartão da rota: cabeçalho com a cor do caminhão, como na agenda */
-.rota{--fill:var(--bau);--edge:var(--bau-edge);--evink:var(--bau-ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--raio);margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden}
-.rota.poli{--fill:var(--poli);--edge:var(--poli-edge);--evink:var(--poli-ink)}
-.rota.feita{--fill:var(--bau-done)}
-.rota.poli.feita{--fill:var(--poli-done)}
-.rota.cancelada{--fill:var(--danger-soft);--edge:var(--danger);--evink:var(--danger)}
-.rota.cancelada .estrada,.rota.cancelada .acoes{opacity:.55}
-.rota.foco{box-shadow:0 0 0 3px var(--amarelo),var(--shadow)}
-.rcab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:13px 14px 12px;background:var(--fill);color:var(--evink);border-left:6px solid var(--edge)}
-.hora{font-family:var(--fc);font-weight:700;font-size:31px;line-height:.95;text-align:right;min-width:66px;font-variant-numeric:tabular-nums}
+/* calendário (igual ao da agenda) */
+.calwrap{flex:1;min-height:0;margin:0 14px calc(14px + env(safe-area-inset-bottom));background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.cal-scroll{flex:1;overflow:auto;position:relative;-webkit-overflow-scrolling:touch}
+.cal{display:grid;min-width:max-content}
+.cal .head{position:sticky;top:0;z-index:5;background:var(--surface)}
+.dayhead{border:0;border-left:2px solid var(--line);text-align:center;padding:7px 4px 5px;cursor:pointer;background:var(--surface-2);color:inherit}
+.dayhead .dn{display:block;font:700 13px var(--fc);letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+.dayhead .dd{display:block;font:700 24px/1.05 var(--fc);font-variant-numeric:tabular-nums}
+.dayhead.today{background:var(--navy);color:#fff;box-shadow:inset 0 -4px 0 var(--amarelo)}
+.dayhead.today .dn{color:var(--amarelo)}
+.lanehead{font:700 12px var(--fc);text-align:center;padding:4px 2px;letter-spacing:.3px;text-transform:uppercase;border-bottom:2px solid}
+.lanehead.bau{background:var(--bau);color:var(--bau-ink);border-color:var(--bau-edge)}
+.lanehead.poli{background:var(--poli);color:var(--poli-ink);border-color:var(--poli-edge)}
+.lanehead.first{border-left:2px solid var(--line)}
+.corner{background:var(--surface-2);position:sticky;left:0;z-index:6}
+.gutter{position:sticky;left:0;z-index:4;background:var(--surface-2);border-right:1px solid var(--line)}
+.gutter div{height:var(--hour);font:600 12px var(--fc);color:var(--muted);text-align:right;padding:0 7px;transform:translateY(-8px);font-variant-numeric:tabular-nums}
+.gutter div:first-child{transform:none;padding-top:2px}
+.lane{position:relative;border-left:1px solid var(--line-soft);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(var(--night) 0 25%,transparent 25% 83.333%,var(--night) 83.333%);
+  background-size:100% var(--hour),100% calc(var(--hour)/2),100% 100%}
+.lane.first{border-left:2px solid var(--line)}
+.lane.today{background-color:var(--hoje)}
+.lane.weekend{background-color:var(--surface-2)}
+.nowline{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--danger);z-index:3;pointer-events:none}
+.nowline::before{content:"";position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--danger)}
+.ev{position:absolute;border-radius:6px;padding:3px 6px 4px 8px;overflow:hidden;cursor:pointer;text-align:left;
+  font:500 13px/1.22 var(--fc);border:0;border-left:4px solid var(--edge);background:var(--fill);color:var(--evink);
+  box-shadow:0 1px 2px rgba(0,0,0,.08);touch-action:manipulation;z-index:2;display:block}
+.ev:hover{box-shadow:0 2px 8px rgba(0,0,0,.18);z-index:4}
+.ev.bau{--fill:var(--bau);--edge:var(--bau-edge);--evink:var(--bau-ink)}
+.ev.poli{--fill:var(--poli);--edge:var(--poli-edge);--evink:var(--poli-ink)}
+.ev.rota{--fill:var(--rota);--edge:var(--rota-edge);--evink:var(--rota-ink)}
+.ev.bau.done{--fill:var(--bau-done)}.ev.poli.done{--fill:var(--poli-done)}
+.ev.cancel{--fill:var(--cancel);--edge:var(--cancel-edge);--evink:var(--cancel-ink)}
+.ev.cancel .chip{background:rgba(255,255,255,.22)}
+.ev.done{opacity:.92}
+.ev>span{display:block}
+.ev .t{font-weight:700;font-size:13.5px}
+.ev .m{opacity:.85;font-size:12px;font-variant-numeric:tabular-nums}
+.ev .trail{font-size:11.5px;opacity:.85}
+.ev .chips{margin-top:2px}
+.ev .chip{display:inline-flex;align-items:center;gap:3px;font-size:11px;padding:0 5px;border-radius:4px;background:rgba(0,0,0,.08);margin:0 3px 2px 0;font-weight:600}
+.ev .chip svg{width:11px;height:11px}
+.ev .novo{position:absolute;top:3px;right:3px;background:var(--amarelo);color:var(--navy);font:700 10px/1 var(--fc);padding:3px 5px;border-radius:4px;letter-spacing:.3px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.ev.short{display:flex;gap:6px;align-items:center;white-space:nowrap;padding-top:2px}
+.ev.short .t{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ev.short .trail,.ev.short .chips,.ev.short .s{display:none}
+.ev.short .m{display:inline;order:-1}
+.ev.short .novo{position:static;order:-2}
+.ev.hs .chips{display:none}
+.vazio{position:absolute;left:0;right:0;text-align:center;color:var(--muted);font-size:13px;pointer-events:none;z-index:1}
+
+/* ---------- detalhes da rota (folha que sobe no celular, janela no computador) ---------- */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(14,12,38,.55);display:flex;align-items:flex-end;justify-content:center}
+.folha{background:var(--surface);width:100%;max-width:640px;max-height:92vh;max-height:92dvh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+@media (min-width:760px){.scrim{align-items:center;padding:24px}.folha{border-radius:16px;max-height:88vh}}
+.fcab{--fill:var(--bau);--edge:var(--bau-edge);--evink:var(--bau-ink);flex:none;position:relative;background:var(--fill);color:var(--evink);border-left:7px solid var(--edge);padding:16px 58px 12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+.fcab.poli{--fill:var(--poli);--edge:var(--poli-edge);--evink:var(--poli-ink)}
+.fcab.rota{--fill:var(--rota);--edge:var(--rota-edge);--evink:var(--rota-ink)}
+.fcab.cancel{--fill:var(--cancel);--edge:var(--cancel-edge);--evink:var(--cancel-ink)}
+.fcab::before{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:currentColor;opacity:.25}
+@media (min-width:760px){.fcab::before{display:none}}
+.hora{font-family:var(--fc);font-weight:700;font-size:31px;line-height:.95;text-align:right;min-width:66px;font-variant-numeric:tabular-nums;padding-top:4px}
 .hora small{display:block;font-size:19px;opacity:.7;font-weight:600;margin-top:5px}
-.cliente{font-size:18px;font-weight:700;line-height:1.25;margin:1px 0 2px;overflow-wrap:anywhere}
-.servico{font-size:14px;opacity:.85;overflow-wrap:anywhere}
+.fcli{font-size:19px;font-weight:700;line-height:1.25;margin:2px 0;overflow-wrap:anywhere}
+.fserv{font-size:14px;opacity:.85;overflow-wrap:anywhere}
+.fquando{font-size:12.5px;opacity:.85}
+.fx{position:absolute;right:10px;top:12px;width:42px;height:42px;border-radius:10px;border:0;background:rgba(255,255,255,.55);color:inherit;display:grid;place-items:center}
+@media (prefers-color-scheme:dark){.fx{background:rgba(255,255,255,.12)}}
+.fx svg{width:20px;height:20px}
 .selos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .selo{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.65);color:inherit;border:1px solid rgba(0,0,0,.06)}
 @media (prefers-color-scheme:dark){.selo{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.08)}}
@@ -155,52 +196,42 @@ button{cursor:pointer}
 .selo.agora{background:var(--edge);color:#fff;border-color:transparent}
 .selo.agora::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:pulsa 1.6s ease-in-out infinite}
 @keyframes pulsa{50%{opacity:.25}}
-.selo.feito{background:var(--edge);color:#fff;border-color:transparent;opacity:.85}
-.selo.canc{background:var(--danger);color:#fff;border-color:transparent}
+.selo.feito{background:var(--edge);color:#fff;border-color:transparent}
 .selo.mtrok{background:var(--navy);color:#fff;border-color:transparent}
 @media (prefers-color-scheme:dark){.selo.mtrok{background:var(--amarelo);color:var(--navy)}}
-.aviso{display:flex;align-items:center;gap:10px;margin:12px 14px 0;padding:8px 8px 8px 12px;border-radius:10px;background:var(--rota);border:2px solid var(--amarelo);color:var(--rota-ink);font-weight:600;font-size:14.5px}
-.aviso button{margin-left:auto;border:0;background:var(--navy);color:#fff;border-radius:9px;height:40px;padding:0 14px;font-weight:700;flex:none}
-
-.corpo{padding:2px 0 0}
+.fcorpo{overflow:auto;padding:2px 0 calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.avisoF{display:flex;align-items:center;gap:10px;margin:12px 14px 0;padding:8px 8px 8px 12px;border-radius:10px;background:var(--rota);border:2px solid var(--amarelo);color:var(--rota-ink);font-weight:600;font-size:14.5px}
+.avisoF button{margin-left:auto;border:0;background:var(--navy);color:#fff;border-radius:9px;min-height:40px;padding:0 14px;font-weight:700;flex:none}
 .orient{background:var(--rota);border-left:5px solid var(--amarelo);border-radius:8px;padding:9px 12px;margin:12px 14px 4px;color:var(--rota-ink)}
 .orient h4{margin:0 0 3px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
 .orient h4 svg{width:16px;height:16px}
 .orient p{margin:0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
-
-/* a estrada: cada parada é um marco ao longo de uma faixa tracejada */
 .estrada{list-style:none;margin:6px 0 0;padding:4px 14px}
 .parada{position:relative;padding:8px 0 12px 36px}
 .parada::before{content:"";position:absolute;left:12px;top:0;bottom:0;border-left:3px dashed var(--line)}
 .parada:first-child::before{top:18px}
 .parada:last-child::before{bottom:auto;height:18px}
 .parada:only-child::before{display:none}
-.marco{position:absolute;left:0;top:6px;width:27px;height:27px;border-radius:50%;background:var(--edge);color:#fff;font-family:var(--fc);font-size:15px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 3px var(--surface)}
-.marco.desc{background:var(--navy)}
-@media (prefers-color-scheme:dark){.marco.desc{background:var(--amarelo);color:var(--navy)}}
-.ptipo{font-size:12px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px}
-.ptipo em{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
+.marco{position:absolute;left:0;top:6px;width:27px;height:27px;border-radius:50%;background:var(--bau-edge);color:#fff;font:700 15px var(--fc);display:grid;place-items:center;box-shadow:0 0 0 3px var(--surface)}
+.poliF .marco{background:var(--poli-edge)}
+.poliF .marco.desc,.marco.desc{background:var(--navy)}
+@media (prefers-color-scheme:dark){.marco.desc,.poliF .marco.desc{background:var(--amarelo);color:var(--navy)}}
+.ptipo{font-size:12px;font-weight:600;color:var(--muted)}
 .plocal{font-weight:700;font-size:16px;line-height:1.25;overflow-wrap:anywhere}
 .pend{font-size:14px;color:var(--muted);overflow-wrap:anywhere;margin-top:1px}
 .pend.falta{color:var(--danger);font-weight:600}
 .ir{display:flex;gap:8px;margin-top:8px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--toque);padding:0 14px;border-radius:11px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14.5px;text-decoration:none;color:var(--ink);text-align:center}
-.btn svg{width:20px;height:20px;flex:none}
-.ir .btn{flex:1 1 0;min-width:0;padding:0 10px}
-.btn.cheio{background:var(--navy);border-color:var(--navy);color:#fff}
-@media (prefers-color-scheme:dark){.btn.cheio{background:var(--amarelo);border-color:var(--amarelo);color:var(--navy)}}
-.acoes{display:flex;gap:8px;flex-wrap:wrap;padding:2px 14px 14px}
-.acoes .btn{flex:1 1 180px}
-
-/* blocos de informação: resíduos, MTR e anexos */
-.info{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0 14px 14px;padding-top:12px;border-top:1px solid var(--line-soft)}
+.ir .btn{flex:1 1 0;min-width:0;min-height:46px}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;padding:2px 14px 12px}
+.acoes .btn{flex:1 1 180px;min-height:46px}
+.info{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 14px;padding-top:12px;border-top:1px solid var(--line-soft)}
 .bloco h4{margin:0 0 6px;font-size:12px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:6px}
 .bloco h4 svg{width:16px;height:16px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
-.chip small{color:var(--muted);font-size:12.5px}
+.chipsF{display:flex;flex-wrap:wrap;gap:6px}
+.chipF{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.chipF small{color:var(--muted);font-size:12.5px}
 .mtrs{display:flex;flex-wrap:wrap;gap:8px}
-.mtr{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:10px;background:var(--surface);border:1.5px solid var(--navy);font-family:var(--fc);font-size:21px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mtr{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:10px;background:var(--surface);border:1.5px solid var(--navy);font:700 21px var(--fc);letter-spacing:.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 @media (prefers-color-scheme:dark){.mtr{border-color:var(--amarelo)}}
 .mtr svg{width:18px;height:18px;flex:none;color:var(--verde)}
 .mtrsem{font-size:14px;color:var(--muted)}
@@ -211,21 +242,15 @@ button{cursor:pointer}
 .anexos svg{width:20px;height:20px;flex:none;color:var(--navy)}
 @media (prefers-color-scheme:dark){.anexos svg{color:var(--amarelo)}}
 
-.passos{display:flex;gap:8px;margin:4px 0 0}
-.passos .btn{flex:1 1 0;min-width:0}
-
 /* visualizador de anexos */
-#visor{position:fixed;inset:0;z-index:60;background:rgba(14,12,38,.92);display:flex;flex-direction:column}
+#visor{position:fixed;inset:0;z-index:70;background:rgba(14,12,38,.94);display:flex;flex-direction:column}
 .vtopo{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;color:#fff}
 .vtopo b{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vtopo a{border:0;background:var(--amarelo);color:var(--navy);font-weight:700;font-size:14px;height:42px;padding:0 14px;border-radius:10px;display:inline-flex;align-items:center;text-decoration:none;flex:none}
+.vtopo a{background:var(--amarelo);color:var(--navy);font-weight:700;font-size:14px;min-height:42px;padding:0 14px;border-radius:10px;display:inline-flex;align-items:center;text-decoration:none;flex:none}
 #vFrame{flex:1;border:0;background:#fff;width:100%}
 
-/* ---------- mapa ---------- */
-.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;border:0;border-radius:999px;height:56px;padding:0 22px 0 18px;background:var(--navy);color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 28px rgba(20,16,60,.4);white-space:nowrap}
-.fab svg{width:22px;height:22px;color:var(--amarelo)}
-.fab em{font-style:normal;background:var(--amarelo);color:var(--navy);border-radius:999px;font-size:12.5px;padding:1px 8px;font-family:var(--fc);font-weight:700}
-#mapaPainel{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column}
+/* mapa do dia */
+#mapaPainel{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
 .mtopo{position:relative;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 12px;background:var(--navy);color:#fff}
 .mtopo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--tri)}
 .mtopo h3{margin:0;font-size:17px;font-weight:600;flex:1;line-height:1.2;min-width:0}
@@ -238,45 +263,30 @@ button{cursor:pointer}
 .pino.poli{background:#1f6fc5}.pino.desc{background:#241F59}
 .leaflet-popup-content{font-family:var(--f);font-size:13.5px;line-height:1.4}
 .leaflet-popup-content a{display:inline-block;padding:6px 0;font-weight:700}
+.ibtn{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;width:44px;height:44px;border-radius:11px;display:grid;place-items:center;flex:none;padding:0}
+.ibtn svg{width:21px;height:21px}
 
-/* ---------- computador: lista + mapa lado a lado ---------- */
-@media (min-width:980px){
-  .topo{padding-left:24px;padding-right:24px}
-  .topo-in{max-width:1320px;margin:0 auto}
-  .semana{max-width:560px}
-  .dias{max-width:560px}
-  .palco{display:grid;grid-template-columns:minmax(0,620px) minmax(0,1fr);gap:22px;padding:20px 24px 40px;align-items:start}
-  .lista{min-width:0}
-  .kpis{margin:0 0 12px;padding:2px 0 4px;flex-wrap:wrap}
-  #mapaPainel{position:sticky;top:calc(var(--topo,200px) + 16px);inset:auto;height:calc(100vh - var(--topo,200px) - 36px);min-height:420px;border-radius:var(--raio);overflow:hidden;z-index:1;border:1px solid var(--line);box-shadow:var(--shadow)}
-  #mapaPainel .fechar{display:none}
-  .fab{display:none}
-}
-@media (min-width:1200px){.topo-in{display:grid;grid-template-columns:1fr 560px;column-gap:24px;align-items:center}.topo-l1{grid-row:1/3}.semana{margin-top:6px}.dias{padding-top:6px}}
-@media (max-width:370px){
-  .topo{padding-left:10px;padding-right:10px}
-  .marca img{height:38px}
-  .marca b{font-size:14px}
-  .caminhoes button{padding:0 8px;font-size:13px}
-  .caminhoes button::before{display:none}
-  .hora{font-size:26px;min-width:54px}.hora small{font-size:16px}
-  .rcab{gap:4px 10px;padding-left:10px;padding-right:10px}
-  .cliente{font-size:16.5px}
-  .palco{padding-left:8px;padding-right:8px}
-  .kpis{margin-left:-8px;margin-right:-8px;padding-left:8px;padding-right:8px}
-  .gm{display:none}
-  .dia{min-height:58px}.dia b{font-size:21px}
-  .dias{gap:3px}
-  .hoje{padding:0 10px}
+/* celular */
+@media (max-width:700px){
+  :root{--hour:60px}
+  .top{padding-left:10px;padding-right:10px;gap:8px}
+  .marca img{height:44px}
+  .marca b{font-size:15px}
+  .tbtn .tx{display:none}
+  .tbtn{padding:0 11px}
+  .bar{padding:8px 10px;gap:6px}
+  .range{order:-1;flex:1 1 100%;font-size:16.5px;margin:0}
+  .summary{padding:8px 10px}
+  .calwrap{margin:0 8px calc(8px + env(safe-area-inset-bottom));border-radius:10px}
+  .kpi{padding:5px 10px}.kpi b{font-size:20px}
 }
 @media (max-width:460px){.marca div,.marca i{display:none}}
-/* celular deitado: o topo rola junto para sobrar tela para as rotas */
-@media (max-height:700px) and (max-width:979px){
-  .topo{position:relative}
-  .dias{padding-top:6px;padding-bottom:12px}.dia{min-height:52px}
-  .fab{height:48px;font-size:15px;bottom:calc(10px + env(safe-area-inset-bottom))}
+@media (max-width:370px){.seg button{padding:0 9px}.bar{gap:5px}}
+@media (max-height:500px) and (max-width:979px){
+  #app{height:auto;min-height:100vh}
+  .calwrap{flex:none;height:calc(100vh - 16px)}
 }
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -284,68 +294,50 @@ button{cursor:pointer}
 <section id="entrar" hidden aria-labelledby="eTit">
   <img class="elogo" src="logo-trevo.png" alt="Trevo Resíduos" onerror="this.remove()">
   <form class="ecaixa" id="eForm" novalidate>
-    <h1 id="eTit"><svg viewBox="0 0 30 22" aria-hidden="true"><rect x="1" y="3" width="17" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18 7h6l4 4v4h-10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="2.5" fill="currentColor"/><circle cx="23" cy="17.5" r="2.5" fill="currentColor"/></svg>Rotas do caminhão</h1>
+    <h1 id="eTit">Rotas do caminhão</h1>
     <p>Acesso do motorista · só visualização</p>
     <label class="campo"><span>Usuário</span><input id="eUser" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="bau ou poli"></label>
     <label class="campo"><span>Senha</span><input id="ePass" type="password" autocomplete="current-password"></label>
     <label class="mostrar"><input type="checkbox" id="eVer"> Mostrar a senha</label>
     <button class="btn-entrar" id="eGo" type="submit">Entrar</button>
     <p class="erro" id="eErr" role="alert"></p>
-    <p class="erodape">Trevo Resíduos · Baú e Poliguindaste</p>
   </form>
 </section>
 
 <div id="app" hidden>
-  <header class="topo" id="topo">
-    <div class="topo-in">
-      <div class="topo-l1">
-        <div class="marca"><img src="logo-trevo.png" alt="Trevo Resíduos" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ltxt',textContent:'Trevo'}))"><i aria-hidden="true"></i><div><b>Rotas do caminhão</b><small id="quem">Motorista</small></div></div>
-        <div class="caminhoes" role="group" aria-label="Caminhão">
-          <button type="button" data-c="Baú" aria-pressed="true">Baú</button>
-          <button type="button" data-c="Poliguindaste" aria-pressed="false">Poli</button>
-        </div>
-        <button type="button" class="icone" id="sair" title="Sair" aria-label="Sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
-      </div>
-      <div class="semana">
-        <button type="button" class="icone" id="semAnt" aria-label="Semana anterior" title="Semana anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <div class="mes"><b id="mesTit">…</b><small id="mesSub"></small></div>
-        <button type="button" class="icone" id="semProx" aria-label="Próxima semana" title="Próxima semana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
-        <span class="icone cal" title="Escolher a data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><input type="date" id="irData" aria-label="Escolher a data"></span>
-        <button type="button" class="hoje" id="irHoje">Hoje</button>
-      </div>
-      <nav class="dias" id="dias" aria-label="Escolha o dia"></nav>
-    </div>
+  <header class="top">
+    <div class="marca"><img src="logo-trevo.png" alt="Trevo Resíduos" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ltxt',textContent:'Trevo'}))"><i aria-hidden="true"></i><div><b>Rotas do caminhão</b><small id="quem">Motorista</small></div></div>
+    <a class="tbtn" id="voltaAgenda" href="./" hidden>Voltar à agenda</a>
+    <button type="button" class="tbtn am" id="btnMapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span class="tx">Mapa do dia</span></button>
+    <button type="button" class="tbtn" id="sair" aria-label="Sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span class="tx">Sair</span></button>
   </header>
-
-  <main class="palco">
-    <div class="lista" id="lista">
-      <div class="resumo">
-        <h2 id="titulo">Hoje<small id="subtitulo"></small></h2>
-        <a class="btn voltar" id="voltaAgenda" href="./" hidden>Voltar para a agenda</a>
-      </div>
-      <div class="kpis" id="kpis"></div>
-      <div class="atualiza" id="atualiza" aria-live="polite"></div>
-      <div id="rotas"></div>
-      <div class="passos">
-        <button type="button" class="btn" id="diaAnt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Dia anterior</button>
-        <button type="button" class="btn" id="diaProx">Próximo dia<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
-      </div>
-    </div>
-    <section id="mapaPainel" hidden aria-label="Mapa do dia">
-      <div class="mtopo">
-        <h3>Mapa do dia<small id="mSub"></small></h3>
-        <button type="button" class="icone fechar" id="mFechar" aria-label="Fechar o mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      </div>
-      <div id="mapa"></div>
-      <div class="mrodape" id="mInfo">Toque em um pino para ver o endereço.</div>
-    </section>
-  </main>
-  <button type="button" class="fab" id="abrirMapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa do dia<em id="fabN" hidden></em></button>
+  <div class="bar">
+    <button type="button" class="btn" id="irHoje">Hoje</button>
+    <button type="button" class="btn ico" id="ant" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button type="button" class="btn ico" id="prox" aria-label="Próximo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    <div class="range" id="range" aria-live="polite">…</div>
+    <label class="datein" title="Escolher a data"><input type="date" id="irData" aria-label="Escolher a data"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></label>
+    <div class="seg" role="group" aria-label="Visão"><button type="button" data-v="semana" aria-pressed="false">Semana</button><button type="button" data-v="dia" aria-pressed="true">Dia</button></div>
+    <div class="seg cam" role="group" aria-label="Caminhões"><button type="button" data-cam="todos" aria-pressed="true">Os dois</button><button type="button" data-cam="Baú" aria-pressed="false">Baú</button><button type="button" data-cam="Poliguindaste" aria-pressed="false">Poli</button></div>
+  </div>
+  <div class="summary" id="summary"></div>
+  <div class="calwrap"><div class="cal-scroll" id="calScroll"><div class="cal" id="cal"></div></div></div>
 </div>
+
+<div class="scrim" id="folhaScrim" hidden><div class="folha" id="folha" role="dialog" aria-modal="true" aria-labelledby="fTit"></div></div>
+
+<section id="mapaPainel" hidden aria-label="Mapa do dia">
+  <div class="mtopo">
+    <h3>Mapa do dia<small id="mSub"></small></h3>
+    <button type="button" class="ibtn" id="mFechar" aria-label="Fechar o mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div id="mapa"></div>
+  <div class="mrodape" id="mInfo">Toque em um pino para ver o endereço.</div>
+</section>
 
 <div id="visor" hidden role="dialog" aria-modal="true" aria-labelledby="vNome">
   <div class="vtopo">
-    <button type="button" class="icone" id="vFechar" aria-label="Fechar o anexo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button type="button" class="ibtn" id="vFechar" aria-label="Fechar o anexo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <b id="vNome">Anexo</b>
     <a id="vAbrir" target="_blank" rel="noopener" href="#">Abrir no Drive</a>
   </div>
@@ -359,11 +351,10 @@ const API_URL="https://script.google.com/macros/s/AKfycbzl0lc4Qcpgj-CH4VW7syP6nr
 "use strict";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const norm=s=>String(s||"").trim().normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const norm=s=>String(s||"").trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const DIAS=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
-const DIAC=["dom","seg","ter","qua","qui","sex","sáb"];
 const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-const MESC=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const CAMS=[{k:"Baú",cls:"bau",c:"Baú"},{k:"Poliguindaste",cls:"poli",c:"Poli"}];
 const ICO={maps:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.3 6.2 12.3 6.5 12.6.3.3.7.3 1 0C12.8 21.3 19 14.3 19 9c0-3.9-3.1-7-7-7z" fill="#EA4335"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>',
   waze:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7 3 3.5 6.4 3.5 10.6c0 1.6.5 3 1.3 4.1-.4 1.1-1.2 1.9-2.3 2.3 1.6.7 3.4.6 4.8-.1 1.4.8 3 1.2 4.7 1.2 5 0 8.5-3.4 8.5-7.6S17 3 12 3z" fill="#33CCFF" stroke="#1f2428" stroke-width="1.3"/><circle cx="9" cy="10" r="1.1" fill="#1f2428"/><circle cx="14.5" cy="10" r="1.1" fill="#1f2428"/><path d="M9 13c1.6 1.4 4 1.4 5.6 0" fill="none" stroke="#1f2428" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="20" r="1.6" fill="#1f2428"/><circle cx="16" cy="20" r="1.6" fill="#1f2428"/></svg>',
   rota:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16"/></svg>',
@@ -375,7 +366,8 @@ const ICO={maps:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.1 
   alerta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/></svg>',
   user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   pdf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
-  foto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>'};
+  foto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 
 /* ---------- conversa com o Google (mesmo login da agenda) ---------- */
 const TK="agenda.token";let memTok="";
@@ -385,8 +377,8 @@ function carga(){const t=getTok().split(".")[0];if(!t)return null;try{const b=at
 function aparelho(){try{let d=localStorage.getItem("agenda.aparelho");if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("agenda.aparelho",d)}return d}catch(e){return"sem"}}
 async function post(fn,args){
   let r;try{r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args,token:getTok()}),credentials:"omit",redirect:"follow",cache:"no-store"})}
-  catch(e){throw{code:"rede",message:"Sem internet agora. As rotas na tela são da última atualização."}}
-  if(!r.ok)throw{code:"rede",message:"O Google respondeu com erro "+r.status+". As rotas na tela são da última atualização."};
+  catch(e){throw{code:"rede",message:"Sem internet agora: as rotas na tela são da última atualização."}}
+  if(!r.ok)throw{code:"rede",message:"O Google respondeu com erro "+r.status+"."};
   let j;try{j=JSON.parse(await r.text())}catch(e){throw{code:"rede",message:"O Google não respondeu direito. Tentando de novo…"}}
   if(!j.ok){const m=String(j.e||"");
     if(/^AUTH/.test(m)){setTok("");throw{code:"auth",message:"Sua sessão terminou. Entre novamente."}}
@@ -406,7 +398,11 @@ const monday=d=>addDays(d,-((d.getDay()+6)%7));
 const lastDay=d=>new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
 const nthOf=d=>Math.ceil(d.getDate()/7);
 const toMin=s=>{const x=String(s||"").split(":");return(+x[0]||0)*60+(+x[1]||0)};
+const toHM=m=>pad(Math.floor(m/60))+":"+pad(m%60);
+const ddmm=d=>pad(d.getDate())+"/"+pad(d.getMonth()+1);
 const validaIso=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(parseIso(s));
+const HOJE=()=>iso(new Date());
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 
 /* ---------- repetições (mesma regra da agenda) ---------- */
 function serie(s){s=Object.assign({},s);s.freq=["diaria","uteis","semanal","mensal"].includes(s.freq)?s.freq:"semanal";s.intervalo=Math.max(1,Math.min(31,parseInt(s.intervalo,10)||1));
@@ -424,13 +420,15 @@ function fimSerie(s){if(s.fimTipo==="data")return s.ate||"";if(s.fimTipo!=="qtd"
 function ocorre(s,ds){if(!s.inicio||ds<s.inicio)return false;const f=fimSerie(s);if(f&&ds>f)return false;if(s.excluidas.includes(ds))return false;return bate(s,ds)}
 
 /* ---------- estado ---------- */
-const HOJE=()=>iso(new Date());
-const ST={rotas:[],series:[],locais:[],cam:"Baú",dia:HOJE(),rev:null,ult:0,erro:"",foco:null,vistos:null,semanas:[],mapaAberto:false,carregou:false,janela:""};
+const grandeTela=()=>matchMedia("(min-width:701px)").matches;
+const ST={rotas:[],series:[],locais:[],dia:HOJE(),view:"dia",cams:"todos",rev:null,ult:0,erro:"",vistos:null,semanas:[],carregou:false,janela:"",rolou:false,aberta:null};
 try{ST.vistos=JSON.parse(localStorage.getItem("mot.vistos")||"null")}catch(e){}
 try{ST.semanas=JSON.parse(localStorage.getItem("mot.semanas")||"[]")||[]}catch(e){}
+try{const v=localStorage.getItem("mot.view");ST.view=v==="semana"||v==="dia"?v:(grandeTela()?"semana":"dia");const c=localStorage.getItem("mot.cams");if(c==="todos"||c==="Baú"||c==="Poliguindaste")ST.cams=c}catch(e){ST.view=grandeTela()?"semana":"dia"}
 function salvaVistos(){try{localStorage.setItem("mot.vistos",JSON.stringify(ST.vistos));localStorage.setItem("mot.semanas",JSON.stringify(ST.semanas.slice(-30)))}catch(e){}}
 /* a semana (segunda a domingo) do dia escolhido: é ela que vem do Google */
 function janela(){const s=monday(parseIso(ST.dia));return[iso(s),iso(addDays(s,6))]}
+function prontoJanela(){return ST.carregou&&ST.janela===janela().join()}
 
 function paradas(r){if(Array.isArray(r.paradas)&&r.paradas.length)return r.paradas;const o=[];
   if(r.endColeta)o.push({tipo:"Coleta",local:r.cliente||"",endereco:r.endColeta});if(r.endDestino)o.push({tipo:"Descarte",local:r.destino||"",endereco:r.endDestino});return o}
@@ -443,11 +441,10 @@ function doDia(ds){
 function situacao(r){if(r.status==="Cancelado")return"Cancelado";if(r.auto===false)return r.status||"Agendado";const h=HOJE();
   if(r.data<h)return"Concluído";if(r.data>h)return"Agendado";const n=new Date(),m=n.getHours()*60+n.getMinutes();
   if(m>=toMin(r.fim))return"Concluído";if(m>=toMin(r.ini))return"Em rota";return"Agendado"}
-
+const ativa=r=>r.status!=="Cancelado";
 /* MTR: a agenda guarda os números separados por vírgula ("240012345, 240012399") */
 const NA=/^(n\.?\s*\/?\s*a\.?|na|n[aã]o\s+(se\s+)?aplica|sem\s+mtr|isento|-+|—)$/i;
-function mtrsDe(r){const L=String(r.mtr||"").split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean);
-  const na=L.some(x=>NA.test(x));return{nums:L.filter(x=>!NA.test(x)),na}}
+function mtrsDe(r){const L=String(r.mtr||"").split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean);return{nums:L.filter(x=>!NA.test(x)),na:L.some(x=>NA.test(x))}}
 
 /* endereço → coordenada: primeiro a do cadastro de locais (a mesma do mapa da agenda) */
 const locKey=n=>norm(n).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,80);
@@ -460,89 +457,126 @@ function coordDe(p){const k=locKey(p.local);const end=String(p.endereco||"").tri
   l=end&&ST.locais.find(x=>String(x.endereco||"").trim()===end);if(temCoord(l))return{lat:+l.lat,lng:+l.lng};
   return coordTexto(end)}
 function enderecoDe(p){if(p.endereco)return p.endereco;const l=ST.locais.find(x=>locKey(x.nome)===locKey(p.local));return l&&l.endereco||""}
-function linkMaps(p){const c=coordDe(p),e=enderecoDe(p);const dest=c?c.lat+","+c.lng:(e||p.local);return"https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(dest)}
+function linkMaps(p){const c=coordDe(p),e=enderecoDe(p);return"https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(c?c.lat+","+c.lng:(e||p.local))}
 function linkWaze(p){const c=coordDe(p),e=enderecoDe(p);return c?"https://waze.com/ul?ll="+c.lat+","+c.lng+"&navigate=yes":"https://waze.com/ul?q="+encodeURIComponent(e||p.local)+"&navigate=yes"}
 function linkTrajeto(r){const ps=paradas(r).filter(p=>coordDe(p)||enderecoDe(p));if(!ps.length)return"";const v=p=>{const c=coordDe(p);return c?c.lat+","+c.lng:enderecoDe(p)};
-  const dest=v(ps[ps.length-1]);const meio=ps.slice(0,-1).slice(0,9).map(v);
-  return"https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(dest)+(meio.length?"&waypoints="+encodeURIComponent(meio.join("|")):"")}
+  const meio=ps.slice(0,-1).slice(0,9).map(v);
+  return"https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(v(ps[ps.length-1]))+(meio.length?"&waypoints="+encodeURIComponent(meio.join("|")):"")}
+const trail=r=>paradas(r).map(p=>p.local||String(p.endereco||"").split(",")[0]).filter(Boolean).join(" → ");
 const idOk=id=>/^[A-Za-z0-9_-]{8,80}$/.test(String(id||""));
-const driveView=id=>"https://drive.google.com/file/d/"+encodeURIComponent(id)+"/view";
-const drivePrev=id=>"https://drive.google.com/file/d/"+encodeURIComponent(id)+"/preview";
 
-/* ---------- desenho ---------- */
-function rotuloDia(ds){const h=new Date();if(ds===iso(h))return"Hoje";if(ds===iso(addDays(h,1)))return"Amanhã";if(ds===iso(addDays(h,-1)))return"Ontem";
-  const n=DIAS[parseIso(ds).getDay()];return n.charAt(0).toUpperCase()+n.slice(1)}
-function contaDia(ds){return doDia(ds).filter(r=>r.caminhao===ST.cam&&r.status!=="Cancelado").length}
-function desenhaSemana(){const[a,b]=janela();const s=parseIso(a),f=parseIso(b);const h=HOJE();const pronto=ST.carregou&&ST.janela===a+","+b;
-  const mt=s.getMonth()===f.getMonth()?MESES[s.getMonth()]+" de "+s.getFullYear():MESC[s.getMonth()]+" – "+MESC[f.getMonth()]+" "+f.getFullYear();$("#mesTit").textContent=mt.charAt(0).toUpperCase()+mt.slice(1);
-  const dh=dayDiff(monday(new Date()),s)/7;
-  $("#mesSub").textContent="Semana de "+s.getDate()+" a "+f.getDate()+(dh===0?" · esta semana":dh===1?" · próxima semana":dh===-1?" · semana passada":"");
-  $("#irHoje").hidden=ST.dia===h;$("#irData").value=ST.dia;
-  const out=[];for(let d=s;iso(d)<=b;d=addDays(d,1)){const ds=iso(d);const n=pronto?contaDia(ds):0;
-    const dots=pronto?(n?"<u></u>".repeat(Math.min(n,3))+(n>3?"+":""):""):"…";
-    out.push('<button type="button" class="dia'+(ds===h?" hj":"")+(ds<h?" passado":"")+'" data-d="'+ds+'" aria-pressed="'+(ds===ST.dia)+'" aria-label="'+esc(rotuloDia(ds)+", "+d.getDate()+" de "+MESES[d.getMonth()]+(pronto?", "+n+(n===1?" rota":" rotas"):""))+'"><span>'+(ds===h?"hoje":DIAC[d.getDay()])+'</span><b>'+pad(d.getDate())+'</b><i>'+dots+'</i></button>')}
-  $("#dias").innerHTML=out.join("")}
+/* ---------- "rota nova / alterada" ---------- */
+function mudou(r){if(!ST.vistos||r.data<HOJE())return"";const v=ST.vistos[r.id];if(v===undefined)return"nova";if(v!==String(r.atualizado||""))return"alterada";return""}
 
-function mudou(r){if(!ST.vistos)return"";if(r.data<HOJE())return"";const v=ST.vistos[r.id];const a=String(r.atualizado||"");
-  if(v===undefined)return"nova";if(v!==a)return"alterada";return""}
-function cartao(r){
-  const sit=situacao(r),poli=r.caminhao==="Poliguindaste";const mud=mudou(r);
-  const ps=paradas(r);
-  const res=(Array.isArray(r.residuos)?r.residuos:[]).map(x=>({t:String(x&&x.tipo||"").trim(),q:String(x&&x.qtd||"").trim()})).filter(x=>x.t||x.q);
-  if(!res.length&&r.residuo)res.push({t:String(r.residuo),q:""});
-  const M=mtrsDe(r);const anexos=Array.isArray(r.anexos)?r.anexos.filter(a=>a&&idOk(a.id)):[];
-  let h='<article class="rota'+(poli?" poli":"")+(sit==="Concluído"?" feita":"")+(sit==="Cancelado"?" cancelada":"")+(ST.foco===r.id?" foco":"")+'" id="r-'+esc(r.id)+'" aria-label="'+esc((r.ini||"")+" às "+(r.fim||"")+", "+(r.cliente||r.servico||"rota"))+'">';
-  h+='<div class="rcab"><div class="hora">'+esc(r.ini||"--:--")+'<small>'+esc(r.fim||"")+'</small></div><div>';
-  h+='<div class="cliente">'+esc(r.cliente||r.servico||"Rota sem cliente")+'</div>';
-  const sv=[r.cliente?r.servico:"",r.destino?"Destino: "+r.destino:""].filter(Boolean).join(" · ");if(sv)h+='<div class="servico">'+esc(sv)+'</div>';
-  let selos="";
-  if(sit==="Em rota")selos+='<span class="selo agora">Em rota agora</span>';else if(sit==="Concluído")selos+='<span class="selo feito">✓ Concluída</span>';else if(sit==="Cancelado")selos+='<span class="selo canc">✕ Cancelada</span>';
-  if(M.nums.length)selos+='<span class="selo mtrok">'+ICO.doc+(M.nums.length>1?M.nums.length+" MTRs":"MTR")+'</span>';
-  if(anexos.length)selos+='<span class="selo">'+ICO.clip+anexos.length+'</span>';
-  if(r.motorista)selos+='<span class="selo">'+ICO.user+esc(r.motorista)+'</span>';
+/* ---------- grade (igual à da agenda, só para ver) ---------- */
+const HOUR=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hour"))||64;
+function diasVisiveis(){if(ST.view==="dia")return[parseIso(ST.dia)];const s=monday(parseIso(ST.dia));return Array.from({length:7},(_,i)=>addDays(s,i))}
+function camsVisiveis(){return ST.cams==="todos"?CAMS:CAMS.filter(c=>c.k===ST.cams)}
+function rotasDe(ds,cam){return doDia(ds).filter(r=>r.caminhao===cam)}
+function layoutLane(list){const items=list.map(r=>({r,s:toMin(r.ini),e:Math.max(toMin(r.fim),toMin(r.ini)+20),col:0,cols:1}));let cl=[],end=-1;const out=[];
+  const flush=()=>{const cols=[];cl.forEach(it=>{let c=cols.findIndex(x=>x<=it.s);if(c<0){c=cols.length;cols.push(0)}cols[c]=it.e;it.col=c});cl.forEach(it=>it.cols=cols.length);out.push(...cl);cl=[]};
+  items.forEach(it=>{if(it.s>=end&&cl.length)flush();cl.push(it);end=Math.max(end,it.e)});if(cl.length)flush();return out}
+function evHtml(it){const r=it.r,H=HOUR();const top=it.s/60*H,ht=Math.max(26,(it.e-it.s)/60*H-2);const sit=situacao(r);
+  const cls=["ev",r.caminhao==="Poliguindaste"?"poli":"bau"];if(sit==="Em rota")cls.push("rota");if(sit==="Concluído")cls.push("done");if(sit==="Cancelado")cls.push("cancel");
+  if(ht<42)cls.push("short");else if(ht<72)cls.push("hs");
+  const tit=(sit==="Concluído"?"✓ ":sit==="Em rota"?"● ":"")+(sit==="Cancelado"?"✕ CANCELADA · ":"")+(r.cliente||r.servico||"Rota");
+  const M=mtrsDe(r),anx=(r.anexos||[]).filter(a=>a&&idOk(a.id)).length,md=mudou(r);const w=100/it.cols;
+  const chips=(M.nums.length?'<span class="chip">'+ICO.doc+(M.nums.length>1?M.nums.length+" MTR":"MTR")+'</span>':'')+(anx?'<span class="chip">'+ICO.clip+anx+'</span>':'')+(r.motorista?'<span class="chip">'+esc(r.motorista)+'</span>':'');
+  return'<button type="button" class="'+cls.join(" ")+'" data-id="'+esc(r.id)+'" data-d="'+esc(r.data)+'" style="top:'+top+'px;height:'+ht+'px;left:calc('+(it.col*w)+'% + 2px);width:calc('+w+'% - 4px)" aria-label="'+esc(r.ini+" às "+r.fim+", "+(r.cliente||r.servico||"rota")+", "+r.caminhao+", "+sit+". Toque para ver os detalhes.")+'">'+
+    (md?'<span class="novo">'+(md==="nova"?"NOVA":"ALTERADA")+'</span>':'')+
+    '<span class="t">'+esc(tit)+'</span>'+(r.cliente&&r.servico?'<span class="s">'+esc(r.servico)+'</span>':'')+
+    '<span class="m">'+esc(r.ini+"–"+r.fim+(r.destino?" · → "+r.destino:""))+'</span>'+
+    (paradas(r).length?'<span class="trail">'+esc(trail(r))+'</span>':'')+(chips?'<span class="chips">'+chips+'</span>':'')+'</button>'}
+function desenhaGrade(){
+  const dias=diasVisiveis(),cams=camsVisiveis(),hoje=HOJE(),H=HOUR();const pronto=prontoJanela();
+  const cal=$("#cal");const cols=["50px"],nar={};const n=cams.length;
+  dias.forEach(d=>{const ds=iso(d);const fds=d.getDay()===0||d.getDay()===6;nar[ds]=ST.view==="semana"&&fds&&pronto&&!cams.some(c=>rotasDe(ds,c.k).length);
+    const w=ST.view==="dia"?"minmax("+(n>1?"130px":"220px")+",1fr)":nar[ds]?"minmax(30px,.3fr)":"minmax("+(n>1?"86px":"150px")+",1fr)";for(let k=0;k<n;k++)cols.push(w)});
+  cal.style.gridTemplateColumns=cols.join(" ");
+  let h='<div class="corner head" style="grid-row:1/3"></div>';
+  dias.forEach((d,i)=>{const ds=iso(d);h+='<button type="button" class="dayhead head'+(ds===hoje?" today":"")+'" style="grid-column:'+(2+i*n)+'/span '+n+'" data-dia="'+ds+'" aria-label="Ver só '+esc(DIAS[d.getDay()]+", "+ddmm(d))+'"><span class="dn">'+(nar[ds]?DIAS[d.getDay()].slice(0,3):ds===hoje&&ST.view==="semana"?"hoje":DIAS[d.getDay()])+'</span><span class="dd">'+ddmm(d)+'</span></button>'});
+  dias.forEach((d,i)=>cams.forEach((c,k)=>{h+='<div class="lanehead head '+c.cls+(k===0?" first":"")+'" style="grid-column:'+(2+i*n+k)+';grid-row:2;top:var(--dh,58px)">'+(ST.view==="dia"?c.k:nar[iso(d)]?c.c[0]:c.c)+'</div>'}));
+  const hrs=[];for(let m=0;m<24*60;m+=60)hrs.push('<div>'+toHM(m)+'</div>');
+  h+='<div class="gutter" style="grid-row:3;height:'+(24*H)+'px">'+hrs.join("")+'</div>';
+  const nw=new Date(),nm=nw.getHours()*60+nw.getMinutes();
+  dias.forEach((d,i)=>{const ds=iso(d);const fds=d.getDay()===0||d.getDay()===6;
+    cams.forEach((c,k)=>{h+='<div class="lane'+(k===0?" first":"")+(ds===hoje?" today":fds?" weekend":"")+'" style="grid-row:3;grid-column:'+(2+i*n+k)+';height:'+(24*H)+'px">';
+      if(pronto){const L=rotasDe(ds,c.k);layoutLane(L).forEach(it=>{h+=evHtml(it)});
+        if(!L.length&&ST.view==="dia")h+='<div class="vazio" style="top:'+(Math.max(7*60,ds===hoje?nm-30:7*60)/60*H)+'px">Sem rotas do '+(c.k==="Baú"?"Baú":"Poli")+'</div>'}
+      if(ds===hoje)h+='<div class="nowline" style="top:'+(nm/60*H)+'px"></div>';
+      h+='</div>'})});
+  const sc=$("#calScroll");const keep=ST.rolou?{t:sc.scrollTop,l:sc.scrollLeft}:null;
+  cal.innerHTML=h;
+  const dh=cal.querySelector(".dayhead");if(dh)cal.style.setProperty("--dh",dh.offsetHeight+"px");
+  if(keep){sc.scrollTop=keep.t;sc.scrollLeft=keep.l}
+  else if(pronto){ST.rolou=true;const vendoHoje=dias.some(d=>iso(d)===hoje);
+    const ini=dias.flatMap(d=>cams.flatMap(c=>rotasDe(iso(d),c.k))).map(r=>toMin(r.ini));
+    /* abre na 1ª rota do dia (ou da semana); sem rotas, perto da hora atual */
+    const alvo=ini.length?Math.min(...ini)-30:vendoHoje?nm-90:6*60;
+    sc.scrollTop=Math.max(0,alvo/60*H-10);
+    if(ST.view==="semana"){const th=cal.querySelector('[data-dia="'+ST.dia+'"]');if(th)sc.scrollLeft=Math.max(0,th.offsetLeft-50-sc.clientWidth/2+th.offsetWidth/2)}}}
+
+/* ---------- barra e resumo ---------- */
+function desenha(){
+  document.querySelectorAll(".seg [data-v]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===ST.view)));
+  document.querySelectorAll(".seg [data-cam]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cam===ST.cams)));
+  const d=parseIso(ST.dia);const[a,b]=janela();const s=parseIso(a),f=parseIso(b);
+  $("#range").textContent=ST.view==="dia"?cap(DIAS[d.getDay()])+", "+d.getDate()+" de "+MESES[d.getMonth()]+" de "+d.getFullYear()
+    :s.getMonth()===f.getMonth()?s.getDate()+" – "+f.getDate()+" de "+MESES[s.getMonth()]+" de "+s.getFullYear():s.getDate()+" de "+MESES[s.getMonth()]+" – "+f.getDate()+" de "+MESES[f.getMonth()]+" de "+f.getFullYear();
+  $("#irData").value=ST.dia;
+  const pronto=prontoJanela();const dias=diasVisiveis();const onde=ST.view==="dia"?"neste dia":"nesta semana";
+  const novas=pronto?dias.flatMap(x=>doDia(iso(x))).filter(r=>mudou(r)):[];
+  let k="";
+  if(ST.erro)k+='<div class="kpi off"><span>'+esc(ST.erro)+'</span></div>';
+  if(novas.length)k+='<button type="button" class="kpi aviso" id="kNovas"><b>'+novas.length+'</b><span>'+(novas.length>1?"rotas novas ou alteradas":"rota nova ou alterada")+'<br>toque para ver</span></button>';
+  CAMS.forEach(c=>{if(ST.cams!=="todos"&&ST.cams!==c.k)return;const n=pronto?dias.reduce((t,x)=>t+rotasDe(iso(x),c.k).filter(ativa).length,0):"…";
+    k+='<div class="kpi '+c.cls+'"><b>'+n+'</b><span>'+(n===1?"rota":"rotas")+" do "+c.c+"<br>"+onde+'</span></div>'});
+  const ms=pronto?dias.flatMap(x=>doDia(iso(x))).filter(r=>ativa(r)&&(ST.cams==="todos"||r.caminhao===ST.cams)).reduce((t,r)=>t+mtrsDe(r).nums.length,0):"…";
+  k+='<div class="kpi am"><b>'+ms+'</b><span>MTR'+(ms===1?"":"s")+' lançado'+(ms===1?"":"s")+'<br>'+onde+'</span></div>';
+  if(ST.ult&&!ST.erro)k+='<div class="kpi"><span>Atualizado às '+pad(new Date(ST.ult).getHours())+":"+pad(new Date(ST.ult).getMinutes())+'<br>a tela se atualiza sozinha</span></div>';
+  k+='<div class="legend"><span class="lg"><i style="background:var(--bau);border-color:var(--bau-edge)"></i>Baú</span><span class="lg"><i style="background:var(--poli);border-color:var(--poli-edge)"></i>Poli</span><span class="lg"><i style="background:var(--rota);border-color:var(--rota-edge)"></i>Em rota agora</span><span class="lg">✓ Concluída</span><span class="lg"><i style="background:var(--cancel);border-color:var(--cancel-edge)"></i>Cancelada</span></div>';
+  $("#summary").innerHTML=k;
+  desenhaGrade();
+  if(ST.aberta)reabreFolha()}
+
+/* ---------- detalhes da rota ---------- */
+function acharRota(id,ds){return doDia(ds).find(r=>r.id===id)||null}
+function folhaHtml(r){const sit=situacao(r),poli=r.caminhao==="Poliguindaste",md=mudou(r);const ps=paradas(r);
+  const res=(Array.isArray(r.residuos)?r.residuos:[]).map(x=>({t:String(x&&x.tipo||"").trim(),q:String(x&&x.qtd||"").trim()})).filter(x=>x.t||x.q);if(!res.length&&r.residuo)res.push({t:String(r.residuo),q:""});
+  const M=mtrsDe(r);const anexos=(Array.isArray(r.anexos)?r.anexos:[]).filter(a=>a&&idOk(a.id));const d=parseIso(r.data);
+  let h='<div class="fcab'+(poli?" poli":"")+(sit==="Em rota"?" rota":"")+(sit==="Cancelado"?" cancel":"")+'"><div class="hora">'+esc(r.ini||"--:--")+'<small>'+esc(r.fim||"")+'</small></div><div>';
+  h+='<div class="fquando">'+esc(cap(DIAS[d.getDay()])+", "+ddmm(d)+" · "+(poli?"Poliguindaste":"Baú"))+'</div>';
+  h+='<div class="fcli" id="fTit">'+esc(r.cliente||r.servico||"Rota sem cliente")+'</div>';
+  const sv=[r.cliente?r.servico:"",r.destino?"Destino: "+r.destino:""].filter(Boolean).join(" · ");if(sv)h+='<div class="fserv">'+esc(sv)+'</div>';
+  let selos="";if(sit==="Em rota")selos+='<span class="selo agora">Em rota agora</span>';else if(sit==="Concluído")selos+='<span class="selo feito">✓ Concluída</span>';else if(sit==="Cancelado")selos+='<span class="selo">✕ Cancelada</span>';
+  if(M.nums.length)selos+='<span class="selo mtrok">'+ICO.doc+(M.nums.length>1?M.nums.length+" MTRs":"MTR")+'</span>';if(r.motorista)selos+='<span class="selo">'+ICO.user+esc(r.motorista)+'</span>';
   if(selos)h+='<div class="selos">'+selos+'</div>';
-  h+='</div></div><div class="corpo">';
-  if(mud)h+='<div class="aviso" role="status"><span>'+(sit==="Cancelado"?"✕ Esta rota foi cancelada":mud==="nova"?"Rota nova na agenda":"⚠️ Esta rota foi alterada")+'</span><button type="button" data-vi="'+esc(r.id)+'">Ok, vi</button></div>';
+  h+='</div><button type="button" class="fx" id="fFechar" aria-label="Fechar">'+ICO.x+'</button></div><div class="fcorpo'+(poli?" poliF":"")+'">';
+  if(md)h+='<div class="avisoF" role="status"><span>'+(sit==="Cancelado"?"✕ Esta rota foi cancelada":md==="nova"?"Rota nova na agenda":"⚠️ Esta rota foi alterada")+'</span><button type="button" data-vi="'+esc(r.id)+'">Ok, vi</button></div>';
   if(r.obs&&String(r.obs).trim())h+='<div class="orient"><h4>'+ICO.alerta+'Orientações</h4><p>'+esc(String(r.obs).trim())+'</p></div>';
   if(ps.length){h+='<ol class="estrada">';ps.forEach((p,i)=>{const e=enderecoDe(p);const desc=/descarte|destin/i.test(p.tipo||"");
-      h+='<li class="parada"><span class="marco'+(desc?" desc":"")+'" aria-hidden="true">'+(i+1)+'</span><div class="ptipo">'+esc(p.tipo||"Parada")+(p.hora?'<em>'+esc(p.hora)+'</em>':'')+'</div>'+
-        (p.local?'<div class="plocal">'+esc(p.local)+'</div>':'')+(e?'<div class="pend">'+esc(e)+'</div>':'<div class="pend falta">Sem endereço: confirme com a logística</div>')+
-        ((e||coordDe(p))?'<div class="ir"><a class="btn maps" target="_blank" rel="noopener" href="'+esc(linkMaps(p))+'">'+ICO.maps+'<span class="gm">Google </span>Maps</a><a class="btn waze" target="_blank" rel="noopener" href="'+esc(linkWaze(p))+'">'+ICO.waze+'Waze</a></div>':'')+'</li>'});
-    h+='</ol>';
-    const lt=linkTrajeto(r);h+='<div class="acoes">'+(lt&&ps.length>1?'<a class="btn cheio" target="_blank" rel="noopener" href="'+esc(lt)+'">'+ICO.rota+'Trajeto completo no Maps</a>':'')+'<button type="button" class="btn" data-mapa="'+esc(r.id)+'">'+ICO.mapa+'Ver no nosso mapa</button></div>'}
+      h+='<li class="parada"><span class="marco'+(desc?" desc":"")+'" aria-hidden="true">'+(i+1)+'</span><div class="ptipo">'+esc(p.tipo||"Parada")+'</div>'+(p.local?'<div class="plocal">'+esc(p.local)+'</div>':'')+
+        (e?'<div class="pend">'+esc(e)+'</div>':'<div class="pend falta">Sem endereço: confirme com a logística</div>')+
+        ((e||coordDe(p))?'<div class="ir"><a class="btn" target="_blank" rel="noopener" href="'+esc(linkMaps(p))+'">'+ICO.maps+'Google Maps</a><a class="btn" target="_blank" rel="noopener" href="'+esc(linkWaze(p))+'">'+ICO.waze+'Waze</a></div>':'')+'</li>'});
+    h+='</ol>';const lt=linkTrajeto(r);
+    h+='<div class="acoes">'+(lt&&ps.length>1?'<a class="btn cheio" target="_blank" rel="noopener" href="'+esc(lt)+'">'+ICO.rota+'Trajeto completo no Maps</a>':'')+'<button type="button" class="btn" data-mapa="'+esc(r.id)+'">'+ICO.mapa+'Ver no nosso mapa</button></div>'}
   let info="";
-  if(res.length)info+='<div class="bloco"><h4>'+ICO.res+'Resíduos</h4><div class="chips">'+res.map(x=>'<span class="chip">'+esc(x.t||"Resíduo")+(x.q?' <small>'+esc(x.q)+'</small>':'')+'</span>').join("")+'</div></div>';
-  const coleta=ps.some(p=>/coleta/i.test(p.tipo||""))||/coleta/i.test(r.servico||"");
+  if(res.length)info+='<div class="bloco"><h4>'+ICO.res+'Resíduos</h4><div class="chipsF">'+res.map(x=>'<span class="chipF">'+esc(x.t||"Resíduo")+(x.q?' <small>'+esc(x.q)+'</small>':'')+'</span>').join("")+'</div></div>';
+  const coleta=ps.some(p=>/coleta|mobiliza|troca/i.test(p.tipo||""))||/coleta/i.test(r.servico||"");
   info+='<div class="bloco"><h4>'+ICO.doc+'MTR</h4>'+(M.nums.length?'<div class="mtrs">'+M.nums.map(n=>'<span class="mtr">'+ICO.ok+esc(n)+'</span>').join("")+'</div>':
     M.na?'<span class="mtrsem">Não se aplica nesta rota</span>':coleta&&(sit==="Agendado"||sit==="Em rota")?'<span class="mtrsem alerta">MTR ainda não lançado: confirme com a logística antes de sair</span>':'<span class="mtrsem">Sem MTR lançado</span>')+'</div>';
   if(anexos.length)info+='<div class="bloco"><h4>'+ICO.clip+'Anexos</h4><div class="anexos">'+anexos.map(a=>'<button type="button" data-anexo="'+esc(a.id)+'" data-nome="'+esc(a.nome||"Anexo")+'">'+(/image/.test(a.tipo||"")?ICO.foto:ICO.pdf)+'<span>'+esc(a.nome||"Anexo")+'</span></button>').join("")+'</div></div>';
-  h+='<div class="info">'+info+'</div>';
-  return h+'</div></article>'}
+  return h+'<div class="info">'+info+'</div></div>'}
+let folhaDe=null;
+function abreFolha(id,ds){const r=acharRota(id,ds);if(!r)return;if($("#folhaScrim").hidden)folhaDe=document.activeElement;ST.aberta={id,ds};
+  $("#folha").innerHTML=folhaHtml(r);$("#folhaScrim").hidden=false;document.body.style.overflow="hidden";const x=$("#fFechar");x&&x.focus()}
+function reabreFolha(){const a=ST.aberta;if(!a||$("#folhaScrim").hidden)return;const r=acharRota(a.id,a.ds);if(!r){fechaFolha();return}
+  const c=$("#folha .fcorpo"),t=c?c.scrollTop:0;$("#folha").innerHTML=folhaHtml(r);const c2=$("#folha .fcorpo");if(c2)c2.scrollTop=t}
+function fechaFolha(){ST.aberta=null;$("#folhaScrim").hidden=true;$("#folha").innerHTML="";document.body.style.overflow="";if(folhaDe&&folhaDe.focus&&document.contains(folhaDe))folhaDe.focus()}
 
-function lista(){return doDia(ST.dia).filter(r=>r.caminhao===ST.cam)}
-function prontoJanela(){return ST.carregou&&ST.janela===janela().join()}
-function desenha(){
-  document.documentElement.style.setProperty("--topo",$("#topo").offsetHeight+"px");
-  document.querySelectorAll(".caminhoes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c===ST.cam)));
-  document.body.classList.toggle("poliOn",ST.cam==="Poliguindaste");
-  desenhaSemana();
-  const ok=prontoJanela();const L=ok?lista():[];const at=L.filter(r=>r.status!=="Cancelado");const d=parseIso(ST.dia);
-  $("#titulo").firstChild.nodeValue=rotuloDia(ST.dia)+", "+d.getDate()+" de "+MESES[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?" de "+d.getFullYear():"");
-  $("#subtitulo").textContent=(ST.cam==="Poliguindaste"?"Poliguindaste":"Baú")+" · "+(!ok?"carregando…":at.length?at.length+(at.length>1?" rotas":" rota"):"nenhuma rota");
-  const np=at.reduce((s,r)=>s+paradas(r).length,0),nm=at.reduce((s,r)=>s+mtrsDe(r).nums.length,0);
-  $("#kpis").innerHTML=ok&&at.length?[[at.length,at.length>1?"rotas":"rota"],[np,np===1?"parada":"paradas"],[at[0].ini||"--","primeira<br>saída"],[at.reduce((m,r)=>toMin(r.fim)>toMin(m)?r.fim:m,at[0].fim||"--"),"fim<br>previsto"],[nm,nm===1?"MTR<br>lançado":"MTRs<br>lançados","am"]]
-    .map(k=>'<div class="kpi'+(k[2]?" "+k[2]:"")+'"><b>'+esc(k[0])+'</b><span>'+k[1]+'</span></div>').join(""):"";
-  $("#fabN").hidden=!(ok&&at.length);$("#fabN").textContent=at.length;
-  $("#rotas").innerHTML=!ok?'<div class="vazio"><b>Carregando as rotas…</b>Buscando a semana de '+esc(janela().map(x=>x.slice(8)+"/"+x.slice(5,7)).join(" a "))+'.</div>':L.length?L.map(cartao).join(""):'<div class="vazio"><b>Nenhuma rota neste dia</b>Escolha outro dia, mude a semana pelas setas ou troque o caminhão.</div>';
-  atualizaTexto();if(ok&&(ST.mapaAberto||grande()))desenhaMapa()}
-function atualizaTexto(){const el=$("#atualiza");if(ST.erro){el.textContent=ST.erro;el.className="atualiza off";return}
-  el.className="atualiza";el.textContent=ST.ult?"Atualizado às "+pad(new Date(ST.ult).getHours())+":"+pad(new Date(ST.ult).getMinutes())+". A tela se atualiza sozinha.":"Conectando…"}
-const grande=()=>matchMedia("(min-width:980px)").matches;
-
-/* ---------- navegação entre dias e semanas ---------- */
-function irPara(ds,manterRolagem){if(!validaIso(ds))return;const antes=janela().join();ST.dia=ds;ST.foco=null;desenha();
-  if(!manterRolagem)window.scrollTo({top:0});if(janela().join()!==antes)agenda(0)}
-const mais=(n)=>iso(addDays(parseIso(ST.dia),n));
+/* ---------- navegação ---------- */
+function irPara(ds){if(!validaIso(ds))return;const antes=janela().join();ST.dia=ds;ST.rolou=false;desenha();if(janela().join()!==antes)agenda(0)}
+const passo=n=>iso(addDays(parseIso(ST.dia),ST.view==="dia"?n:7*n));
 
 /* ---------- dados: busca e atualização automática ---------- */
 function consultas(){const[a,b]=janela();return[{fn:"apiQuery",args:["rotas",[["data",">=",a],["data","<=",b]]]},{fn:"apiQuery",args:["series",[]]},{fn:"apiQuery",args:["locais",[]]}]}
@@ -551,117 +585,107 @@ async function sincroniza(){if(document.hidden||!getTok())return;if(ocupado){deN
   const jan=janela().join();const rev=ST.janela===jan?ST.rev:null;
   try{const r=await post("apiSync",[rev,consultas(),false]);
     if(janela().join()!==jan){deNovo=true;return}   /* mudou de semana enquanto buscava: busca a nova */
-    if(r.itens){const[a,b,c]=r.itens;const ruim=[a,b,c].find(x=>!x||!x.ok);if(ruim)throw{message:/SOLEITURA/.test(ruim&&ruim.e||"")?"Este acesso só mostra as rotas.":"Não deu para ler as rotas agora. Tentando de novo…"};
-      ST.rotas=a.v.map(x=>Object.assign({id:x.id},x.data||{}));ST.series=b.v.map(x=>serie(Object.assign({id:x.id},x.data||{})));ST.locais=c.v.map(x=>Object.assign({_id:x.id},x.data||{}));ST.carregou=true;ST.janela=jan;
+    if(r.itens){const[a,b,c]=r.itens;const ruim=[a,b,c].find(x=>!x||!x.ok);if(ruim)throw{message:"Não deu para ler as rotas agora. Tentando de novo…"};
+      ST.rotas=a.v.map(x=>Object.assign({id:x.id},x.data||{}));ST.series=b.v.map(x=>serie(Object.assign({id:x.id},x.data||{})));ST.locais=c.v.map(x=>Object.assign({_id:x.id},x.data||{}));
+      if(ST.janela!==jan)ST.rolou=false;ST.carregou=true;ST.janela=jan;
       /* semana aberta pela 1ª vez neste aparelho: tudo conta como visto; depois disso, o que mudar ganha o aviso */
       if(!ST.vistos)ST.vistos={};if(!ST.semanas.includes(jan)){const[j0,j1]=janela();for(let d=parseIso(j0);iso(d)<=j1;d=addDays(d,1))doDia(iso(d)).forEach(x=>{if(ST.vistos[x.id]===undefined)ST.vistos[x.id]=String(x.atualizado||"")});ST.semanas.push(jan);salvaVistos()}
       ST.rev=r.rev;ST.erro="";ST.ult=Date.now();desenha()}
-    else{ST.rev=r.rev;ST.erro="";ST.ult=Date.now();atualizaTexto()}}
-  catch(e){if(e&&e.code==="auth"){mostraEntrada(e.message);ocupado=false;return}ST.erro=(e&&e.message)||"Sem conexão agora.";atualizaTexto()}
+    else{ST.rev=r.rev;const tinha=ST.erro;ST.erro="";ST.ult=Date.now();if(tinha)desenha()}}
+  catch(e){if(e&&e.code==="auth"){mostraEntrada(e.message);ocupado=false;return}ST.erro=(e&&e.message)||"Sem conexão agora.";desenha()}
   finally{ocupado=false;if(deNovo){deNovo=false;agenda(0)}else agenda()}}
 function agenda(ms){clearTimeout(tmr);if(!getTok()||$("#app").hidden)return;tmr=setTimeout(sincroniza,ms!=null?ms:(ST.erro?30000:20000))}
 let saiu=0;
-document.addEventListener("visibilitychange",()=>{if(document.hidden){saiu=Date.now();return}
-  if(saiu&&Date.now()-saiu>4*3600e3&&ST.dia!==HOJE()){irPara(HOJE());return}agenda(0)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){saiu=Date.now();return}if(saiu&&Date.now()-saiu>4*3600e3&&ST.dia!==HOJE()){irPara(HOJE());return}agenda(0)});
 window.addEventListener("online",()=>agenda(0));
-setInterval(()=>{if(!document.hidden&&ST.carregou)desenha()},60000);   /* "em rota agora" muda com o relógio */
+setInterval(()=>{if(!document.hidden&&ST.carregou)desenha()},60000);   /* "em rota agora" e a linha da hora mudam com o relógio */
 
 /* ---------- mapa (OpenStreetMap, grátis) ---------- */
-const MAPA={m:null,camada:null,carregando:null,linhas:new Map(),vez:0};
+const MAPA={m:null,camada:null,carregando:null,linhas:new Map(),vez:0,foco:null};
 function leaflet(){if(window.L&&window.L.map)return Promise.resolve();if(MAPA.carregando)return MAPA.carregando;
   MAPA.carregando=new Promise((ok,falha)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(c);
     const s=document.createElement("script");s.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";s.onload=()=>ok();s.onerror=()=>{MAPA.carregando=null;s.remove();falha(new Error("mapa"))};document.head.appendChild(s)});return MAPA.carregando}
 function decodifica(s){const o=[];let i=0,la=0,ln=0;s=String(s||"");while(i<s.length){let b,sh=0,r=0;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32&&i<s.length);la+=(r&1)?~(r>>1):(r>>1);
     sh=0;r=0;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32&&i<s.length);ln+=(r&1)?~(r>>1):(r>>1);o.push([la/1e5,ln/1e5])}return o}
 async function ruas(pts){const k=pts.map(p=>p.lat.toFixed(5)+","+p.lng.toFixed(5)).join("|");if(MAPA.linhas.has(k))return MAPA.linhas.get(k);
-  let mem={};try{mem=JSON.parse(sessionStorage.getItem("mot.ruas")||"{}")}catch(e){}if(mem[k]){MAPA.linhas.set(k,mem[k]);return mem[k]}
   const r=await post("apiRotaMapa",[{pontos:pts.slice(0,25).map(p=>({lat:p.lat,lng:p.lng})),otimizar:false}]);if(!r||!r.linha)throw new Error("sem caminho");
-  const v={c:decodifica(r.linha),km:r.km,min:r.min};MAPA.linhas.set(k,v);
-  try{mem[k]=v;const ks=Object.keys(mem);if(ks.length>20)delete mem[ks[0]];sessionStorage.setItem("mot.ruas",JSON.stringify(mem))}catch(e){}return v}
-async function desenhaMapa(){
-  const vez=++MAPA.vez;
-  const L=lista().filter(r=>r.status!=="Cancelado");const foco=ST.foco&&L.find(r=>r.id===ST.foco);const rotas=foco?[foco]:L;
-  $("#mSub").textContent=foco?(foco.ini||"")+"–"+(foco.fim||"")+" · "+(foco.cliente||foco.servico||""):rotuloDia(ST.dia)+" · "+ST.cam;
-  try{await leaflet()}catch(e){$("#mInfo").textContent="Não deu para abrir o mapa agora (sem internet?). Use os botões Google Maps e Waze de cada parada.";return}
-  if(vez!==MAPA.vez)return;
-  const LL=window.L;
+  const v={c:decodifica(r.linha),km:r.km,min:r.min};MAPA.linhas.set(k,v);return v}
+async function desenhaMapa(){const vez=++MAPA.vez;
+  const ds=ST.aberta?ST.aberta.ds:ST.dia;const L=doDia(ds).filter(r=>ativa(r)&&(ST.cams==="todos"||r.caminhao===ST.cams));
+  const foco=MAPA.foco&&doDia(ds).find(r=>r.id===MAPA.foco);const rotas=foco?[foco]:L;const d=parseIso(ds);
+  $("#mSub").textContent=foco?(foco.ini||"")+"–"+(foco.fim||"")+" · "+(foco.cliente||foco.servico||""):cap(DIAS[d.getDay()])+", "+ddmm(d)+" · "+(ST.cams==="todos"?"Baú e Poli":ST.cams);
+  try{await leaflet()}catch(e){$("#mInfo").textContent="Não deu para abrir o mapa agora (sem internet?). Use os botões Google Maps e Waze da rota.";return}
+  if(vez!==MAPA.vez)return;const LL=window.L;
   if(!MAPA.m){MAPA.m=LL.map("mapa",{zoomControl:true}).setView([-19.92,-43.94],10);
     LL.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(MAPA.m);
     MAPA.camada=LL.layerGroup().addTo(MAPA.m)}
   setTimeout(()=>MAPA.m&&MAPA.m.invalidateSize(),80);
-  MAPA.camada.clearLayers();const todos=[];let semPos=0,seq=0;   /* no dia inteiro, os números seguem a ordem do dia (1ª parada da 1ª rota = 1) */
-  for(const r of rotas){const cor=r.caminhao==="Poliguindaste"?"#1f6fc5":"#2e8b3e";const pts=[];
+  MAPA.camada.clearLayers();const todos=[];let semPos=0,seq=0;   /* no dia inteiro, os números seguem a ordem do dia */
+  for(const r of rotas){const poli=r.caminhao==="Poliguindaste",cor=poli?"#1f6fc5":"#2e8b3e";const pts=[];
     paradas(r).forEach((p,i)=>{seq++;const n=foco?i+1:seq;const c=coordDe(p);if(!c){semPos++;return}const desc=/descarte|destin/i.test(p.tipo||"");
-      const ic=LL.divIcon({className:"",html:'<div class="pino'+(r.caminhao==="Poliguindaste"?" poli":"")+(desc?" desc":"")+'"><span>'+n+'</span></div>',iconSize:[30,30],iconAnchor:[15,30],popupAnchor:[0,-28]});
-      const e=enderecoDe(p);LL.marker([c.lat,c.lng],{icon:ic,title:p.local||e}).bindPopup('<b>'+esc(n+". "+(p.tipo||"Parada")+(p.local?": "+p.local:""))+'</b><br>'+esc(e)+'<br><small>'+esc((r.ini||"")+"–"+(r.fim||"")+" · "+(r.cliente||r.servico||""))+'</small><br><a target="_blank" rel="noopener" href="'+esc(linkMaps(p))+'">Ir com Google Maps</a> &nbsp; <a target="_blank" rel="noopener" href="'+esc(linkWaze(p))+'">Ir com Waze</a>').addTo(MAPA.camada);
+      const ic=LL.divIcon({className:"",html:'<div class="pino'+(poli?" poli":"")+(desc?" desc":"")+'"><span>'+n+'</span></div>',iconSize:[30,30],iconAnchor:[15,30],popupAnchor:[0,-28]});
+      const e=enderecoDe(p);LL.marker([c.lat,c.lng],{icon:ic,title:p.local||e}).bindPopup('<b>'+esc(n+". "+(p.tipo||"Parada")+(p.local?": "+p.local:""))+'</b><br>'+esc(e)+'<br><small>'+esc((r.ini||"")+"–"+(r.fim||"")+" · "+r.caminhao+" · "+(r.cliente||r.servico||""))+'</small><br><a target="_blank" rel="noopener" href="'+esc(linkMaps(p))+'">Ir com Google Maps</a> &nbsp; <a target="_blank" rel="noopener" href="'+esc(linkWaze(p))+'">Ir com Waze</a>').addTo(MAPA.camada);
       pts.push(c);todos.push([c.lat,c.lng])});
     if(pts.length>1){const reta=LL.polyline(pts.map(p=>[p.lat,p.lng]),{color:cor,weight:4,opacity:.7,dashArray:"8 8"}).addTo(MAPA.camada);
       ruas(pts).then(v=>{if(vez!==MAPA.vez||!MAPA.camada.hasLayer(reta))return;MAPA.camada.removeLayer(reta);LL.polyline(v.c,{color:"#fff",weight:9,opacity:.9}).addTo(MAPA.camada);LL.polyline(v.c,{color:cor,weight:5.5,opacity:.95}).addTo(MAPA.camada);
         if(rotas.length===1)$("#mInfo").innerHTML='<b>'+esc(String(v.km).replace(".",","))+' km</b> · cerca de <b>'+Math.round(v.min)+' min</b> dirigindo, sem contar o tempo nas paradas.'}).catch(()=>{})}}
   if(todos.length)MAPA.m.fitBounds(todos,{padding:[40,40],maxZoom:15});
   const info=[rotas.length?(todos.length?"Toque em um pino para ver o endereço e abrir a navegação.":"Nenhuma parada com posição no mapa."):"Nenhuma rota neste dia."];
-  if(semPos)info.push(semPos+(semPos>1?" paradas sem posição":" parada sem posição")+" no mapa: use o endereço do card.");
-  if(foco)info.push("Toque em \"Mapa do dia\" para ver todas as rotas.");
+  if(semPos)info.push(semPos+(semPos>1?" paradas sem posição":" parada sem posição")+" no mapa: use o endereço da rota.");
   $("#mInfo").textContent=info.join(" ")}
-function abreMapa(id){ST.foco=id||null;ST.mapaAberto=true;$("#mapaPainel").hidden=false;if(!grande())document.body.style.overflow="hidden";
-  document.querySelectorAll(".rota.foco").forEach(x=>x.classList.remove("foco"));
-  if(id){const el=document.getElementById("r-"+id);if(el){el.classList.add("foco");if(grande())el.scrollIntoView({block:"nearest",behavior:"smooth"})}}
-  desenhaMapa();if(!grande())$("#mFechar").focus()}
-function fechaMapa(){ST.mapaAberto=false;if(!grande())$("#mapaPainel").hidden=true;document.body.style.overflow="";if(ST.foco){const el=document.getElementById("r-"+ST.foco);el&&el.scrollIntoView({block:"center"})}}
+let mapaDe=null;
+function abreMapa(id){MAPA.foco=id||null;mapaDe=document.activeElement;$("#mapaPainel").hidden=false;document.body.style.overflow="hidden";desenhaMapa();$("#mFechar").focus()}
+function fechaMapa(){$("#mapaPainel").hidden=true;MAPA.foco=null;document.body.style.overflow=$("#folhaScrim").hidden?"":"hidden";if(mapaDe&&mapaDe.focus&&document.contains(mapaDe))mapaDe.focus()}
 
 /* ---------- anexos (MTR assinado, fotos) ---------- */
 let visorDe=null;
-function abreAnexo(id,nome){if(!idOk(id))return;visorDe=document.activeElement;$("#vNome").textContent=nome||"Anexo";$("#vAbrir").href=driveView(id);$("#vFrame").src=drivePrev(id);$("#visor").hidden=false;document.body.style.overflow="hidden";$("#vFechar").focus()}
-function fechaAnexo(){$("#visor").hidden=true;$("#vFrame").src="about:blank";document.body.style.overflow=(!grande()&&ST.mapaAberto)?"hidden":"";if(visorDe&&visorDe.focus)visorDe.focus()}
+function abreAnexo(id,nome){if(!idOk(id))return;visorDe=document.activeElement;$("#vNome").textContent=nome||"Anexo";$("#vAbrir").href="https://drive.google.com/file/d/"+encodeURIComponent(id)+"/view";$("#vFrame").src="https://drive.google.com/file/d/"+encodeURIComponent(id)+"/preview";$("#visor").hidden=false;$("#vFechar").focus()}
+function fechaAnexo(){$("#visor").hidden=true;$("#vFrame").src="about:blank";if(visorDe&&visorDe.focus&&document.contains(visorDe))visorDe.focus()}
 
 /* ---------- eventos ---------- */
-$("#dias").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(b)irPara(b.dataset.d)});
-$("#semAnt").addEventListener("click",()=>irPara(mais(-7)));
-$("#semProx").addEventListener("click",()=>irPara(mais(7)));
-$("#diaAnt").addEventListener("click",()=>irPara(mais(-1)));
-$("#diaProx").addEventListener("click",()=>irPara(mais(1)));
+$("#cal").addEventListener("click",e=>{const ev=e.target.closest(".ev");if(ev){abreFolha(ev.dataset.id,ev.dataset.d);return}
+  const dh=e.target.closest("[data-dia]");if(dh){ST.view="dia";try{localStorage.setItem("mot.view","dia")}catch(x){}irPara(dh.dataset.dia)}});
+$("#summary").addEventListener("click",e=>{if(!e.target.closest("#kNovas"))return;const r=diasVisiveis().flatMap(x=>doDia(iso(x))).find(x=>mudou(x));if(r)abreFolha(r.id,r.data)});
+$("#folhaScrim").addEventListener("click",e=>{if(e.target===e.currentTarget||e.target.closest("#fFechar")){fechaFolha();return}
+  const v=e.target.closest("[data-vi]");if(v&&ST.aberta){const r=acharRota(ST.aberta.id,ST.aberta.ds);if(r){ST.vistos=ST.vistos||{};ST.vistos[r.id]=String(r.atualizado||"");salvaVistos();desenha()}return}
+  const a=e.target.closest("[data-anexo]");if(a){abreAnexo(a.dataset.anexo,a.dataset.nome);return}
+  const m=e.target.closest("[data-mapa]");if(m)abreMapa(m.dataset.mapa)});
+$("#ant").addEventListener("click",()=>irPara(passo(-1)));
+$("#prox").addEventListener("click",()=>irPara(passo(1)));
 $("#irHoje").addEventListener("click",()=>irPara(HOJE()));
 $("#irData").addEventListener("change",e=>{if(e.target.value)irPara(e.target.value)});
 $("#irData").addEventListener("click",e=>{try{e.target.showPicker&&e.target.showPicker()}catch(x){}});
-document.querySelector(".caminhoes").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;ST.cam=b.dataset.c;ST.foco=null;try{localStorage.setItem("mot.cam",ST.cam)}catch(x){}desenha()});
-$("#rotas").addEventListener("click",e=>{const v=e.target.closest("[data-vi]");if(v){const r=doDia(ST.dia).find(x=>x.id===v.dataset.vi);if(r&&ST.vistos){ST.vistos[r.id]=String(r.atualizado||"");salvaVistos();desenha()}return}
-  const a=e.target.closest("[data-anexo]");if(a){abreAnexo(a.dataset.anexo,a.dataset.nome);return}
-  const m=e.target.closest("[data-mapa]");if(m)abreMapa(m.dataset.mapa)});
-$("#abrirMapa").addEventListener("click",()=>abreMapa(null));
+document.querySelectorAll(".seg [data-v]").forEach(b=>b.addEventListener("click",()=>{ST.view=b.dataset.v;ST.rolou=false;try{localStorage.setItem("mot.view",ST.view)}catch(x){}desenha()}));
+document.querySelectorAll(".seg [data-cam]").forEach(b=>b.addEventListener("click",()=>{ST.cams=b.dataset.cam;try{localStorage.setItem("mot.cams",ST.cams)}catch(x){}desenha()}));
+$("#btnMapa").addEventListener("click",()=>abreMapa(null));
 $("#mFechar").addEventListener("click",fechaMapa);
 $("#vFechar").addEventListener("click",fechaAnexo);
 document.addEventListener("keydown",e=>{
-  if(e.key==="Escape"){if(!$("#visor").hidden){fechaAnexo();return}if(ST.mapaAberto&&!grande())fechaMapa();return}
-  if($("#app").hidden||!$("#visor").hidden||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||""))return;
-  if(e.key==="ArrowLeft")irPara(mais(-1));else if(e.key==="ArrowRight")irPara(mais(1))});
-/* no celular, arrastar o dedo para o lado na lista troca o dia */
-(function(){let x0=0,y0=0,t0=0,ok=false;const el=$("#lista");
-  el.addEventListener("touchstart",e=>{if(e.touches.length!==1||e.target.closest(".kpis"))return ok=false;ok=true;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
-  el.addEventListener("touchend",e=>{if(!ok)return;ok=false;const t=e.changedTouches[0];const dx=t.clientX-x0,dy=t.clientY-y0;
-    if(Date.now()-t0<700&&Math.abs(dx)>80&&Math.abs(dy)<45)irPara(mais(dx<0?1:-1))},{passive:true})})();
-matchMedia("(min-width:980px)").addEventListener("change",()=>{if($("#app").hidden)return;$("#mapaPainel").hidden=!grande()&&!ST.mapaAberto;document.body.style.overflow=(!grande()&&ST.mapaAberto)?"hidden":"";if(grande()&&ST.carregou)desenhaMapa()});
+  if(e.key==="Escape"){if(!$("#visor").hidden){fechaAnexo();return}if(!$("#mapaPainel").hidden){fechaMapa();return}if(!$("#folhaScrim").hidden)fechaFolha();return}
+  if($("#app").hidden||!$("#folhaScrim").hidden||!$("#mapaPainel").hidden||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||""))return;
+  if(e.key==="ArrowLeft")irPara(passo(-1));else if(e.key==="ArrowRight")irPara(passo(1))});
+/* no celular, na visão Dia, arrastar o dedo para o lado troca o dia */
+(function(){let x0=0,y0=0,t0=0,ok=false;const el=$("#calScroll");
+  el.addEventListener("touchstart",e=>{ok=e.touches.length===1&&ST.view==="dia"&&el.scrollWidth<=el.clientWidth+2;if(!ok)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+  el.addEventListener("touchend",e=>{if(!ok)return;ok=false;const t=e.changedTouches[0];const dx=t.clientX-x0,dy=t.clientY-y0;if(Date.now()-t0<700&&Math.abs(dx)>80&&Math.abs(dy)<45)irPara(passo(dx<0?1:-1))},{passive:true})})();
 $("#sair").addEventListener("click",()=>{setTok("");try{localStorage.removeItem("mot.vistos");localStorage.removeItem("mot.semanas")}catch(e){}location.reload()});
 
 /* ---------- entrada ---------- */
-function mostraEntrada(msg){$("#app").hidden=true;$("#entrar").hidden=false;$("#eErr").textContent=msg||"";clearTimeout(tmr);document.body.style.overflow="";setTimeout(()=>$("#eUser").focus(),50)}
+function mostraEntrada(msg){$("#app").hidden=true;$("#entrar").hidden=false;$("#eErr").textContent=msg||"";clearTimeout(tmr);if(!$("#folhaScrim").hidden)fechaFolha();setTimeout(()=>$("#eUser").focus(),50)}
 $("#eVer").addEventListener("change",e=>{$("#ePass").type=e.target.checked?"text":"password"});
 $("#eForm").addEventListener("submit",async e=>{e.preventDefault();const u=$("#eUser").value.trim(),p=$("#ePass").value;
   if(!u||!p){$("#eErr").textContent="Preencha usuário e senha.";return}
   const b=$("#eGo");b.disabled=true;b.textContent="Entrando…";$("#eErr").textContent="";
   try{const v=await post("login",[u,p,aparelho()]);setTok(v.token);
     if(v.papel!=="motorista"){location.replace("./");return}
-    try{localStorage.setItem("mot.cam",v.caminhao==="Poliguindaste"?"Poliguindaste":"Baú")}catch(x){}$("#ePass").value="";inicia()}
+    $("#ePass").value="";inicia()}
   catch(x){$("#eErr").textContent=x&&x.message||"Não foi possível entrar."}
   finally{b.disabled=false;b.textContent="Entrar"}});
-
-function inicia(){const c=carga();
-  if(!c){mostraEntrada();return}
+function inicia(){const c=carga();if(!c){mostraEntrada();return}
   const mot=c.papel==="motorista";
-  let cam=null;try{cam=localStorage.getItem("mot.cam")}catch(e){}
-  ST.cam=cam==="Poliguindaste"||cam==="Baú"?cam:(c.cam==="poli"?"Poliguindaste":"Baú");
-  $("#quem").textContent=mot?(c.cam==="poli"?"Motorista do Poliguindaste":"Motorista do Baú"):"Visão do motorista";
+  $("#quem").textContent=mot?(c.cam==="poli"?"Motorista do Poliguindaste":"Motorista do Baú")+" · só visualização":"Visão do motorista";
   $("#voltaAgenda").hidden=mot;
-  $("#entrar").hidden=true;$("#app").hidden=false;$("#mapaPainel").hidden=!grande();ST.dia=HOJE();desenha();agenda(0)}
+  $("#entrar").hidden=true;$("#app").hidden=false;ST.dia=HOJE();ST.rolou=false;desenha();agenda(0)}
 inicia();
 })();
 </script>
