@@ -888,19 +888,30 @@ body.mapopen .jpanel{z-index:60}
 .mcam button:hover{background:#f1f3f4}
 /* 9.32: custo, medida, trânsito e Waze */
 .mcsep{height:1px;background:#e3e3e8;margin:4px 6px}
-/* 9.36: trânsito ao vivo */
+/* 9.37: trânsito ao vivo, caminhos como no Google Maps */
 .ttslot{display:block}.ttslot:empty{display:none}
-.ttbox{margin:6px 0 8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#fb8c00 8%,var(--surface));border:1px solid color-mix(in srgb,#fb8c00 30%,var(--line));font-size:13px;line-height:1.4;display:grid;gap:3px}
-.ttbox.ttmsg{background:var(--surface);border-style:dashed;color:var(--muted)}
-.tth b{font-size:14.5px}.ttc{color:var(--muted);font-size:12.5px}
-.ttat{color:#c2410c;font-weight:700}.ttok{color:#1b7f3b;font-weight:700;font-style:normal}
-.ttalts{display:grid;gap:2px;font-size:12.5px}.ttalts em{font-style:normal}
-.tta{display:inline-block;width:16px;height:0;border-top:3px dashed #5f6368;vertical-align:middle;margin-right:6px}
-.ttdica{background:color-mix(in srgb,#1b7f3b 10%,var(--surface));border-radius:8px;padding:5px 8px;font-size:12.5px;font-weight:600}
+.ttbox{margin:6px 0 8px;padding:9px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:13px;line-height:1.4;display:grid;gap:6px}
+.ttbox.ttmsg{border-style:dashed;color:var(--muted)}
+.tth{font-weight:700}.ttdim{color:var(--muted);font-weight:500;font-style:normal}.ttc{color:var(--muted);font-size:12.5px}
+.ttat{color:#c2410c;font-weight:700;font-style:normal}.ttok{color:#1b7f3b;font-weight:700;font-style:normal}
+.ttops{display:grid;gap:6px}
+.ttop{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:inherit;font:inherit;cursor:pointer}
+.ttop:hover{border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
+.ttop.sel{border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,var(--surface));box-shadow:inset 4px 0 0 var(--c)}
+.ttl{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#a3a8ae;color:#fff;font-size:13px}
+.ttop.sel .ttl{background:var(--c)}
+.ttx{display:grid;gap:1px;min-width:0}.tt1 b{font-size:14.5px}.tt2{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.ttop.mini{padding:5px 8px;gap:8px}.ttop.mini .ttx{display:block}.ttop.mini .ttl{width:22px;height:22px;font-size:12px}
+.mdtops{display:grid;gap:4px;margin-top:6px}
 .ttf{color:var(--muted);font-size:11.5px}
-.ttlab{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:700 12px system-ui,sans-serif;padding:3px 7px;border-radius:999px;box-shadow:0 1px 5px rgba(0,0,0,.3);pointer-events:none}
-.ttlab.alt{background:#fff;color:#3c4043;border:2px solid #5f6368}.ttlab.alt.melhor{border-color:#1b7f3b;color:#1b7f3b}
-.ttlab.lento{background:#d32f2f;color:#fff}
+.ttbw{background:none;border:0}
+.ttb{position:absolute;transform:translate(-50%,calc(-100% - 9px));white-space:nowrap;font:600 12.5px system-ui,sans-serif;line-height:1.15;padding:5px 9px;border-radius:9px;background:#fff;color:#3c4043;box-shadow:0 1px 6px rgba(0,0,0,.35);cursor:pointer;text-align:center}
+.ttb::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+.ttb b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#a3a8ae;color:#fff;font-size:11px;margin-right:3px;vertical-align:-3px}
+.ttb small{display:block;font-weight:500;font-size:11px;color:#5f6368}
+.ttb.sel{background:var(--c);color:#fff;font-size:13.5px}.ttb.sel::after{border-top-color:var(--c)}.ttb.sel b{background:#fff;color:var(--c)}.ttb.sel small{color:#fff;opacity:.9}
+.leaflet-interactive.ttalt{cursor:pointer}
+.ttsub-dia-bau .rtb-dia-bau,.ttsub-dia-poli .rtb-dia-poli,.ttsub-monta .rtb-monta,.ttsub-med .rtb-med{opacity:0}
 .mpdist .mdt{margin-top:4px;padding-top:4px;border-top:1px dashed #d8cce9;font-size:12.5px}
 body.mapopen #scrim2{z-index:70}
 .custobox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;background:color-mix(in srgb,var(--line) 14%,var(--surface))}
@@ -3559,7 +3570,7 @@ async function mpSalvarPos(){const E=MP.edit;if(!E||!E.pos)return;const l=mpLoca
   const novo=E.novo;mpEditFim(true);
   try{await S.locCol.doc(l._id).set(body);toast("Posição de "+l.nome+" salva");if(novo)setTimeout(()=>mpFoco(l._id),60)}catch(e){writeErr(e)}}
 /* rotas do dia desenhadas por caminhão (linhas retas na ordem das paradas) */
-async function mpRotas(semAjuste){if(!MP.map)return;const LL=mpL();MP.rotas.clearLayers();MP.ruas={};MP.ttJobs=[];TT.seq++;if(MP.ttL)MP.ttL.clearLayers();const seqR=MP.rotasSeq=(MP.rotasSeq||0)+1;const ds=$("#mpDia").value;
+async function mpRotas(semAjuste){if(!MP.map)return;const LL=mpL();MP.rotas.clearLayers();MP.ruas={};MP.ttJobs=[];TT.seq++;ttLimpa("dia:Baú");ttLimpa("dia:Poliguindaste");const seqR=MP.rotasSeq=(MP.rotasSeq||0)+1;const ds=$("#mpDia").value;
   const cams=[...$$m('[data-mpt][aria-pressed="true"]')].map(b=>b.dataset.mpt);MP.rotasOn=cams.length>0;const res=$("#mpRotaRes");
   if(!cams.length||!ds){res.innerHTML="";return}
   const wd=weekDays();let fora=null;
@@ -3570,7 +3581,7 @@ async function mpRotas(semAjuste){if(!MP.map)return;const LL=mpL();MP.rotas.clea
   cams.forEach((t,ti)=>{const list=fora?fora.filter(r=>r.caminhao===t):routesOn(ds,t);const o=dayStops(ds,t,list);const cor=MP_CAM[t];
     const pts=o.st.map((x,i)=>({x,i,c:locCoord(x.local,x.addr)}));const ok=pts.filter(p=>p.c);const sem=pts.filter(p=>!p.c);
     let km=0;for(let i=1;i<ok.length;i++)km+=kmEst(ok[i-1].c,ok[i].c)||0;
-    if(ok.length>1){const ln=LL.polyline(ok.map(p=>[p.c.lat,p.c.lng]),{color:cor,weight:4,opacity:.6,lineJoin:"round",dashArray:"7 9"}).addTo(MP.rotas);jobs.push({t,cor,ln,pts:ok.map(p=>({lat:+p.c.lat,lng:+p.c.lng,nome:p.c.nome||p.x.local||p.x.addr}))})}
+    if(ok.length>1){const ln=LL.polyline(ok.map(p=>[p.c.lat,p.c.lng]),{color:cor,weight:4,opacity:.6,lineJoin:"round",dashArray:"7 9",className:"rtb-dia-"+ttCls(t)}).addTo(MP.rotas);jobs.push({t,cor,ln,pts:ok.map(p=>({lat:+p.c.lat,lng:+p.c.lng,nome:p.c.nome||p.x.local||p.x.addr}))})}
     const grp=new Map();ok.forEach(p=>{const k=p.c.lat+","+p.c.lng;if(!grp.has(k))grp.set(k,{c:p.c,n:[],x:[]});grp.get(k).n.push(p.i+1);grp.get(k).x.push(p.x)});
     for(const g of grp.values()){const txt=g.n.join("·");const w=txt.length>2?Math.max(20,txt.length*7+8):20;
       LL.marker([g.c.lat,g.c.lng],{interactive:true,zIndexOffset:1000,icon:LL.divIcon({className:"",html:'<div class="mnum'+(txt.length>2?" w":"")+'" style="background:'+cor+'">'+txt+'</div>',iconSize:[w,20],iconAnchor:[ti?-8:w+8,46]})})
@@ -3588,7 +3599,7 @@ async function mpRotas(semAjuste){if(!MP.map)return;const LL=mpL();MP.rotas.clea
   MP.diaListas={};cams.forEach(t=>{const list=fora?fora.filter(r=>r.caminhao===t):routesOn(ds,t);MP.diaListas[t]=dayStops(ds,t,list).st});
   if(jobs.length)(async()=>{let erro="";for(const j of jobs){try{const r=await rotaRuasTudo(j.pts);if(seqR!==MP.rotasSeq)return;
       const via=r.coords.length>1?r.coords:j.pts.map(p=>[p.lat,p.lng]);MP.rotas.removeLayer(j.ln);
-      LL.polyline(via,{color:"#ffffff",weight:8,opacity:.85,lineJoin:"round",interactive:false}).addTo(MP.rotas);LL.polyline(via,{color:j.cor,weight:5,opacity:.95,lineJoin:"round",interactive:false}).addTo(MP.rotas);
+      LL.polyline(via,{color:"#ffffff",weight:8,opacity:.85,lineJoin:"round",interactive:false,className:"rtb-dia-"+ttCls(j.t)}).addTo(MP.rotas);LL.polyline(via,{color:j.cor,weight:5,opacity:.95,lineJoin:"round",interactive:false,className:"rtb-dia-"+ttCls(j.t)}).addTo(MP.rotas);
       MP.ruas[j.t]={km:r.km,min:r.min,n:j.pts.length,nomes:j.pts.map(p=>p.nome)};
       const sp=[...res.querySelectorAll("[data-mpkm]")].find(x=>x.dataset.mpkm===j.t);if(sp)sp.innerHTML=' · <b>'+mpFmt(r.km)+' km</b> · '+fmtMin(r.min)+' dirigindo · previsto <b>'+brl(custoDe(r.km,j.t))+'</b>'}
     catch(e){if(seqR!==MP.rotasSeq)return;erro=rrErro(e);if(/Code\.gs|cota/.test(erro))break}}
@@ -3606,7 +3617,7 @@ async function ttRota(pts,alt){const key=ttChave();if(!key)throw{tt:"semchave"};
   const P=pts.filter(p=>isFinite(+p.lat)&&isFinite(+p.lng)).slice(0,50);if(P.length<2)throw{tt:"poucos"};
   const loc=P.map(p=>(+p.lat).toFixed(6)+","+(+p.lng).toFixed(6)).join(":");const ck=(alt||0)+"|"+loc;
   const c=TT.cache.get(ck);if(c&&Date.now()-c.t<180000)return c.v;
-  const url="https://api.tomtom.com/routing/1/calculateRoute/"+loc+"/json?key="+encodeURIComponent(key)+"&traffic=true&departAt=now&travelMode=truck&vehicleCommercial=true&computeTravelTimeFor=all&routeRepresentation=polyline&sectionType=traffic"+(alt?"&maxAlternatives="+alt:"");
+  const url="https://api.tomtom.com/routing/1/calculateRoute/"+loc+"/json?key="+encodeURIComponent(key)+"&traffic=true&departAt=now&travelMode=truck&vehicleCommercial=true&computeTravelTimeFor=all&routeRepresentation=polyline&sectionType=traffic&instructionsType=text&language=pt-BR"+(alt?"&maxAlternatives="+alt:"");
   let r;try{r=await fetch(url,{credentials:"omit",cache:"no-store"})}catch(e){throw{tt:"rede"}}
   if(r.status===401||r.status===403){let m="";try{m=JSON.stringify(await r.json())}catch(e){}throw{tt:/over the limit|quota|limit/i.test(m)?"cota":"chave"}}
   if(r.status===429)throw{tt:"cota"};
@@ -3615,43 +3626,78 @@ async function ttRota(pts,alt){const key=ttChave();if(!key)throw{tt:"semchave"};
   const v=(j.routes||[]).map((x,i)=>{const sm=x.summary||{};const coords=[];(x.legs||[]).forEach(l=>(l.points||[]).forEach(p=>coords.push([p.latitude,p.longitude])));
     const lentos=(x.sections||[]).filter(se=>se.sectionType==="TRAFFIC").map(se=>({de:se.startPointIndex,ate:se.endPointIndex,atraso:se.delayInSeconds||0,mag:se.magnitudeOfDelay||0}));
     const seg=sm.travelTimeInSeconds||0,atr=sm.trafficDelayInSeconds||0;
-    return{i,km:Math.round((sm.lengthInMeters||0)/100)/10,seg,atraso:atr,livre:sm.noTrafficTravelTimeInSeconds||Math.max(0,seg-atr),chega:sm.arrivalTime||"",coords,lentos,pernas:(x.legs||[]).map(l=>({seg:(l.summary||{}).travelTimeInSeconds||0,atraso:(l.summary||{}).trafficDelayInSeconds||0,km:Math.round(((l.summary||{}).lengthInMeters||0)/100)/10}))}});
+    return{i,km:Math.round((sm.lengthInMeters||0)/100)/10,seg,atraso:atr,livre:sm.noTrafficTravelTimeInSeconds||Math.max(0,seg-atr),chega:sm.arrivalTime||"",coords,lentos,ruas:ttRuas(x),pernas:(x.legs||[]).map(l=>({seg:(l.summary||{}).travelTimeInSeconds||0,atraso:(l.summary||{}).trafficDelayInSeconds||0,km:Math.round(((l.summary||{}).lengthInMeters||0)/100)/10}))}});
   if(!v.length)throw{tt:"erro",m:"a TomTom não achou caminho"};
+  v.sort((a,b)=>a.seg-b.seg); // como no Google Maps: A é sempre o mais rápido e já vem escolhido
   TT.cache.set(ck,{t:Date.now(),v});if(TT.cache.size>60)TT.cache.delete(TT.cache.keys().next().value);return v}
+function ttRuas(x){const I=((x.guidance||{}).instructions||[]).filter(i=>i&&isFinite(i.routeOffsetInMeters));const tot=(x.summary||{}).lengthInMeters||0;const o=[];
+  for(let k=0;k<I.length;k++){const n=String(I[k].street||(I[k].roadNumbers||[])[0]||"").trim();if(!n)continue;const fim=k+1<I.length?I[k+1].routeOffsetInMeters:tot;const m=fim-I[k].routeOffsetInMeters;if(m>0)o.push({n,m})}return o}
 function ttErro(e){const t=e&&e.tt;
   if(t==="semchave")return'🚦 Para ver o tempo com trânsito e as rotas alternativas, cole a chave da TomTom em ⚙️ Galpão, custos e trânsito.';
   if(t==="chave")return'🚦 A chave da TomTom não aceitou o cálculo de rota. No MyTomTom › API & SDK Keys, abra a sua chave e marque também <b>Routing API</b>.';
   if(t==="cota")return'🚦 Acabou a cota grátis de hoje da TomTom para rotas. Amanhã volta.';
   if(t==="rede")return'🚦 Sem conexão com a TomTom agora.';
   return'🚦 A TomTom não calculou o trânsito agora'+(e&&e.m?' ('+esc(String(e.m).slice(0,80))+')':'')+'.'}
-/* desenha as alternativas (cinza, tracejadas, com o tempo) e os trechos lentos da principal (laranja/vermelho) */
-function ttDesenha(layer,rotas){if(!layer||!rotas||!rotas.length)return;const LL=mpL();const p=rotas[0];
-  rotas.slice(1).forEach((x,k)=>{if(x.coords.length<2)return;
-    LL.polyline(x.coords,{color:"#ffffff",weight:8,opacity:.75,lineJoin:"round",interactive:false}).addTo(layer);
-    LL.polyline(x.coords,{color:"#5f6368",weight:5,opacity:.85,dashArray:"10 8",lineJoin:"round",interactive:false}).addTo(layer);
-    const m=x.coords[Math.floor(x.coords.length*(k?0.62:0.42))];const d=Math.round((x.seg-p.seg)/60);
-    LL.marker(m,{interactive:false,zIndexOffset:1500,icon:LL.divIcon({className:"",html:'<div class="ttlab alt'+(d<0?" melhor":"")+'">Alternativa '+(k+1)+' · '+ttMin(x.seg)+(d?' ('+(d>0?'+':'−')+Math.abs(d)+' min)':'')+'</div>',iconSize:[0,0]})}).addTo(layer)});
-  if(p.coords.length>1)p.lentos.forEach(se=>{const sg=p.coords.slice(se.de,se.ate+1);if(sg.length<2)return;
-    LL.polyline(sg,{color:se.mag>=3?"#d32f2f":"#fb8c00",weight:7,opacity:.95,lineJoin:"round",interactive:false}).addTo(layer);
-    if(se.atraso>=120){const m=sg[Math.floor(sg.length/2)];LL.marker(m,{interactive:false,zIndexOffset:1600,icon:LL.divIcon({className:"",html:'<div class="ttlab lento">+'+Math.round(se.atraso/60)+' min</div>',iconSize:[0,0]})}).addTo(layer)}})}
-function ttResumo(rotas,o){o=o||{};const p=rotas[0];const at=Math.round(p.atraso/60);const nl=p.lentos.filter(x=>x.atraso>=60).length;
-  let h='<div class="ttbox"><div class="tth">🚦 '+(o.titulo?esc(o.titulo)+': ':'Agora, com trânsito: ')+'<b>'+ttMin(p.seg)+'</b> rodando · '+mpFmt(p.km)+' km '+(at>=1?'<span class="ttat">+'+at+' min de lentidão'+(nl?' em '+nl+' trecho'+(nl>1?'s':''):'')+'</span>':'<span class="ttok">trânsito livre</span>')+'</div>';
-  if(p.chega&&!o.semChegada)h+='<div class="ttc">Saindo agora, chega por volta das <b>'+ttHora(p.chega)+'</b>'+(o.paradas?' (sem contar o tempo parado nas paradas)':'')+'. Sem trânsito seria '+ttMin(p.livre)+'.</div>';
-  if(rotas.length>1){const melhor=rotas.slice(1).reduce((b,x)=>x.seg<b.seg?x:b,rotas[1]);const ganho=Math.round((p.seg-melhor.seg)/60);
-    h+='<div class="ttalts">'+rotas.slice(1).map((x,k)=>{const d=Math.round((x.seg-p.seg)/60);return'<span><i class="tta"></i>Alternativa '+(k+1)+': <b>'+ttMin(x.seg)+'</b> · '+mpFmt(x.km)+' km · '+(d<0?'<em class="ttok">'+Math.abs(d)+' min mais rápida</em>':d>0?'<em>+'+d+' min</em>':'<em>mesmo tempo</em>')+'</span>'}).join("")+'</div>';
-    if(ganho>=3)h+='<div class="ttdica">💡 A alternativa '+(rotas.indexOf(melhor))+' (cinza no mapa) economiza '+ganho+' min agora. No Waze ou no Google Maps, escolha o caminho por ela.</div>'}
-  else if(o.alt)h+='<div class="ttc">Nenhuma rota alternativa melhor agora.</div>';
-  return h+'<small class="ttf">Trânsito ao vivo da TomTom (caminhão) · '+hm(new Date().getHours()*60+new Date().getMinutes())+' · atualiza sozinho a cada 3 min com o mapa aberto</small></div>'}
-/* rotas do dia: tempo com trânsito agora + alternativas, para hoje */
-async function ttDia(){const seq=++TT.seq;if(!MP.map)return;const LL=mpL();if(!MP.ttL)MP.ttL=LL.layerGroup().addTo(MP.map);MP.ttL.clearLayers();
+/* 9.37: caminhos como no Google Maps — o escolhido fica colorido por cima, os outros em cinza contínuo;
+   cada caminho tem um balão com letra e tempo no trecho onde ele se separa dos outros; clicar na linha,
+   no balão ou no cartão da lateral troca o escolhido. Os trechos lentos aparecem só no escolhido. */
+const TTL="ABCDEF";
+function ttCtx(id){TT.ctx=TT.ctx||{};return TT.ctx[id]||(TT.ctx[id]={id,sel:0,rotas:null,layer:null,cor:"#1a73e8",cls:"",painel:null})}
+function ttEsconde(c){const el=MP.map&&MP.map.getContainer();if(el&&c.cls)el.classList.toggle("ttsub-"+c.cls,!!(c.rotas&&c.rotas.length&&!c.oculto))}
+function ttOculta(id){const c=TT.ctx&&TT.ctx[id];if(!c)return;if(c.layer)c.layer.clearLayers();c.oculto=true;ttEsconde(c)}
+function ttLimpa(id){const c=TT.ctx&&TT.ctx[id];if(!c)return;if(c.layer)c.layer.clearLayers();c.rotas=null;c.sel=0;ttEsconde(c)}
+function ttMostra(id,o){const g=id.split(":")[0];Object.keys(TT.ctx||{}).forEach(k=>{if(k.split(":")[0]!==g)ttOculta(k)}); // um assunto por vez no mapa: rotas do dia, montar rota ou medir
+  const c=ttCtx(id);Object.assign(c,o);c.oculto=false;if(c.sel>=(c.rotas||[]).length)c.sel=0;ttPinta(c)}
+function ttSel(id,i){const c=TT.ctx&&TT.ctx[id];if(!c||!c.rotas||!c.rotas[i])return;ttMostra(id,{sel:i});if(c.painel)c.painel()}
+function ttPtUnico(R,i){const pts=R[i].coords;if(pts.length<3)return pts[Math.floor(pts.length/2)];
+  const amostra=a=>{const st=Math.max(1,Math.ceil(a.length/80));const o=[];for(let k=0;k<a.length;k+=st)o.push(a[k]);return o};
+  const outros=[];R.forEach((x,j)=>{if(j!==i)outros.push(...amostra(x.coords))});const cs=Math.cos(pts[0][0]*Math.PI/180);
+  let best=pts[Math.floor(pts.length/2)],bd=-1;const st=Math.max(1,Math.ceil(pts.length/120));
+  for(let k=Math.floor(pts.length*.12);k<pts.length*.88;k+=st){const p=pts[k];let m=Infinity;
+    for(const q of outros){const d=(p[0]-q[0])**2+((p[1]-q[1])*cs)**2;if(d<m)m=d}if(!outros.length)m=0;if(m>bd){bd=m;best=p}}
+  return best}
+function ttPinta(c){if(!MP.map)return;const LL=mpL();if(!c.layer)c.layer=LL.layerGroup().addTo(MP.map);c.layer.clearLayers();ttEsconde(c);
+  const R=c.rotas;if(!R||!R.length)return;const s=R[c.sel];
+  R.forEach((x,i)=>{if(i===c.sel||x.coords.length<2)return;
+    LL.polyline(x.coords,{color:"#ffffff",weight:10,opacity:1,lineJoin:"round",interactive:false}).addTo(c.layer);
+    LL.polyline(x.coords,{color:"#a3a8ae",weight:6,opacity:1,lineJoin:"round",className:"ttalt"}).on("click",e=>{if(e.originalEvent)e.originalEvent.stopPropagation();ttSel(c.id,i)}).addTo(c.layer)});
+  if(s.coords.length>1){LL.polyline(s.coords,{color:"#ffffff",weight:11,opacity:1,lineJoin:"round",interactive:false}).addTo(c.layer);
+    LL.polyline(s.coords,{color:c.cor,weight:7,opacity:1,lineJoin:"round",interactive:false}).addTo(c.layer);
+    s.lentos.forEach(se=>{const sg=s.coords.slice(se.de,se.ate+1);if(sg.length<2)return;
+      LL.polyline(sg,{color:se.mag>=3?"#d32f2f":"#f9a825",weight:7,opacity:1,lineJoin:"round",interactive:false}).addTo(c.layer)})}
+  const fast=R.reduce((b,x,i)=>x.seg<R[b].seg?i:b,0);
+  R.forEach((x,i)=>{if(x.coords.length<2)return;const m=R.length>1?ttPtUnico(R,i):x.coords[Math.floor(x.coords.length*.5)];const d=Math.round((x.seg-R[fast].seg)/60);
+    const html='<div class="ttb'+(i===c.sel?' sel':'')+'" style="--c:'+c.cor+'"><b>'+TTL[i]+'</b> '+ttMin(x.seg)+(R.length>1?(i===fast?'<small>mais rápido</small>':d>0?'<small>+'+d+' min</small>':''):'')+'</div>';
+    LL.marker(m,{zIndexOffset:i===c.sel?2600:2500,keyboard:false,title:"Caminho "+TTL[i],icon:LL.divIcon({className:"ttbw",html,iconSize:[0,0]})})
+      .on("click",()=>ttSel(c.id,i)).addTo(c.layer)})}
+function ttVia(R){const usa=R.map(x=>{const m=new Map();(x.ruas||[]).forEach(r=>m.set(r.n,(m.get(r.n)||0)+r.m));return m});
+  return R.map((x,i)=>{let best="",bv=-Infinity;for(const[n,m]of usa[i]){let o=0;usa.forEach((u,j)=>{if(j!==i)o=Math.max(o,u.get(n)||0)});const v=(R.length>1?m-o:m);if(v>bv){bv=v;best=n}}return best})}
+/* cartões da lateral: um por caminho, como a lista de rotas do Google Maps */
+function ttPainel(id,o){o=o||{};const c=TT.ctx&&TT.ctx[id];if(!c||!c.rotas||!c.rotas.length)return"";const R=c.rotas,s=R[c.sel];
+  const fast=R.reduce((b,x,i)=>x.seg<R[b].seg?i:b,0);const via=ttVia(R);
+  let h='<div class="ttbox"><div class="tth">🚦 '+esc(o.titulo||'Trânsito agora')+(R.length>1?' · <span class="ttdim">escolha o caminho</span>':'')+'</div><div class="ttops">';
+  R.forEach((x,i)=>{const at=Math.round(x.atraso/60),d=Math.round((x.seg-R[fast].seg)/60);
+    h+='<button type="button" class="ttop'+(i===c.sel?' sel':'')+'" style="--c:'+c.cor+'" data-ttsel="'+esc(id)+'" data-i="'+i+'" aria-pressed="'+(i===c.sel)+'">'+
+      '<span class="ttl">'+TTL[i]+'</span><span class="ttx"><span class="tt1"><b>'+ttMin(x.seg)+'</b> · '+mpFmt(x.km)+' km'+(R.length>1&&i===fast?' <em class="ttok">mais rápido</em>':d>0?' <em class="ttdim">+'+d+' min</em>':'')+'</span>'+
+      '<span class="tt2">'+(via[i]?'via '+esc(via[i])+' · ':'')+(at>=1?'<em class="ttat">'+at+' min de lentidão</em>':'<em class="ttok">trânsito livre</em>')+'</span></span></button>'});
+  h+='</div>';
+  if(s.chega)h+='<div class="ttc">Pelo caminho '+TTL[c.sel]+', saindo agora chega por volta das <b>'+ttHora(s.chega)+'</b>'+(o.paradas?' (sem contar o tempo parado nas paradas)':'')+'.</div>';
+  if(R.length>1)h+='<div class="ttc">Toque num cartão, na linha cinza ou no balão do mapa para comparar. No Waze ou no Google Maps, siga pela via do caminho escolhido.</div>';
+  return h+'<small class="ttf">Trânsito ao vivo da TomTom (caminhão) · '+hm(new Date().getHours()*60+new Date().getMinutes())+' · atualiza a cada 3 min</small></div>'}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ttsel]");if(!b)return;ttSel(b.dataset.ttsel,+b.dataset.i)});
+const ttCls=t=>t==="Baú"?"bau":"poli";
+/* rotas do dia: tempo com trânsito agora + caminhos, para hoje */
+async function ttDia(){const seq=++TT.seq;if(!MP.map)return;
   const jobs=MP.ttJobs||[];const hoje=$("#mpDia").value===iso(new Date());
-  for(const j of jobs){const slot=[...document.querySelectorAll("[data-tt]")].find(x=>x.dataset.tt===j.t);if(!slot)continue;
-    if(!hoje){slot.innerHTML='<div class="ttbox"><small class="ttf">🚦 O tempo com trânsito ao vivo aparece no mapa de hoje.</small></div>';continue}
+  for(const j of jobs){const id="dia:"+j.t;const slot=[...document.querySelectorAll("[data-tt]")].find(x=>x.dataset.tt===j.t);if(!slot)continue;
+    if(!hoje){ttLimpa(id);slot.innerHTML='<div class="ttbox"><small class="ttf">🚦 O tempo com trânsito ao vivo aparece no mapa de hoje.</small></div>';continue}
     if(!ttChave()){slot.innerHTML='<div class="ttbox ttmsg">'+ttErro({tt:"semchave"})+'</div>';continue}
-    slot.innerHTML='<div class="ttbox"><small class="ttf">🚦 Calculando o trânsito de agora…</small></div>';
-    try{const rotas=await ttRota(j.pts,2);if(seq!==TT.seq)return;ttDesenha(MP.ttL,rotas);slot.innerHTML=ttResumo(rotas,{paradas:true,alt:true})}
-    catch(e){if(seq!==TT.seq)return;slot.innerHTML='<div class="ttbox ttmsg">'+ttErro(e)+'</div>';if(e&&/chave|cota|semchave/.test(e.tt))break}}}
-setInterval(()=>{if(MP.open&&!document.hidden&&ttChave()&&MP.ttJobs&&MP.ttJobs.length&&$("#mpDia").value===iso(new Date()))ttDia()},180000);
+    if(!(TT.ctx&&TT.ctx[id]&&TT.ctx[id].rotas))slot.innerHTML='<div class="ttbox"><small class="ttf">🚦 Calculando o trânsito de agora…</small></div>';
+    try{const rotas=await ttRota(j.pts,2);if(seq!==TT.seq)return;
+      const pinta=()=>{const sl=[...document.querySelectorAll("[data-tt]")].find(x=>x.dataset.tt===j.t);if(sl)sl.innerHTML=ttPainel(id,{paradas:true})};
+      ttMostra(id,{rotas,cor:MP_CAM[j.t],cls:"dia-"+ttCls(j.t),painel:pinta});pinta()}
+    catch(e){if(seq!==TT.seq)return;ttLimpa(id);slot.innerHTML='<div class="ttbox ttmsg">'+ttErro(e)+'</div>';if(e&&/chave|cota|semchave/.test(e.tt))break}}}
+setInterval(()=>{if(MP.open&&!document.hidden&&MR.tab!=="monta"&&!MP.medir&&ttChave()&&MP.ttJobs&&MP.ttJobs.length&&$("#mpDia").value===iso(new Date()))ttDia()},180000);
 /* ---------- 9.32: alfinete como no Google Maps: distância do Galpão e "medir daqui" (A → B) pelas ruas, com custo ---------- */
 const mpGalpaoLoc=()=>[...S.locais.values()].find(l=>mpEhGalpao(l)&&temCoord(l))||null;
 function mpDistBox(id){return[...document.querySelectorAll("[data-mpdist]")].find(x=>x.dataset.mpdist===id)}
@@ -3671,17 +3717,19 @@ async function mpDistFill(l){if(!l||!temCoord(l)||!mpDistBox(l._id))return;
   if(ttChave()){const bx=mpDistBox(l._id);if(!bx)return;const tt=document.createElement("div");tt.className="mdt";tt.textContent="🚦 Calculando o trânsito de agora…";bx.appendChild(tt);
     try{const rotas=await ttRota([{lat:+de.lat,lng:+de.lng},{lat:+l.lat,lng:+l.lng}],med?2:0);const p=rotas[0],at=Math.round(p.atraso/60);
       tt.innerHTML='🚦 Agora: <b>'+ttMin(p.seg)+'</b>'+(at>=1?' <span class="ttat">(+'+at+' min de trânsito)</span>':' <span class="ttok">(livre)</span>')+(p.chega?' · chega '+ttHora(p.chega):'')+
-        (rotas.length>1?'<br>'+rotas.slice(1).map((x,k)=>{const d=Math.round((x.seg-p.seg)/60);return'Alternativa '+(k+1)+': '+ttMin(x.seg)+(d<0?' <span class="ttok">('+Math.abs(d)+' min mais rápida)</span>':d>0?' (+'+d+' min)':'')}).join('<br>'):'');
-      if(med&&MP.medidaL){ttDesenha(MP.medidaL,rotas);const ban=$("#mpMedeBan span");if(ban)ban.textContent+=" · agora "+ttMin(p.seg)+(at>=1?" (+"+at+" min de trânsito)":"")}}
+        (rotas.length>1?'<div class="mdtops">'+rotas.map((x,i)=>'<button type="button" class="ttop mini'+(i===0?' sel':'')+'" style="--c:#e65100" data-ttsel="med" data-i="'+i+'"><span class="ttl">'+TTL[i]+'</span><span class="ttx"><b>'+ttMin(x.seg)+'</b> · '+mpFmt(x.km)+' km</span></button>').join('')+'</div>':'');
+      if(med&&MP.medidaL){const ban=$("#mpMedeBan span");const b0=ban?ban.textContent:"";
+        const pinta=()=>{const c=TT.ctx.med;const x=c.rotas[c.sel];tt.querySelectorAll("[data-ttsel]").forEach(b=>{const on=+b.dataset.i===c.sel;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",String(on))});if(ban)ban.textContent=b0+" · agora pelo caminho "+TTL[c.sel]+": "+ttMin(x.seg)+(x.atraso>=60?" (+"+Math.round(x.atraso/60)+" min de trânsito)":"")};
+        ttMostra("med",{rotas,cor:"#e65100",cls:"med",painel:pinta,sel:0});pinta()}}
     catch(e){tt.innerHTML=ttErro(e)}}}
 function mpMedirIni(l){MP.medir=l;mpMedidaLimpa();const ban=$("#mpMedeBan");ban.querySelector("b").textContent=l.nome;ban.hidden=false;
   toast("Agora clique em outro alfinete para ver a distância a partir de "+l.nome)}
 function mpMedirFim(){MP.medir=null;mpMedidaLimpa();$("#mpMedeBan").hidden=true}
-function mpMedidaLimpa(){if(MP.medidaL){try{MP.medidaL.clearLayers()}catch(e){}}}
-function mpMedidaDesenha(r,de,l){if(!MP.map)return;const LL=mpL();if(!MP.medidaL)MP.medidaL=LL.layerGroup().addTo(MP.map);MP.medidaL.clearLayers();
+function mpMedidaLimpa(){if(MP.medidaL){try{MP.medidaL.clearLayers()}catch(e){}}ttLimpa("med")}
+function mpMedidaDesenha(r,de,l){if(!MP.map)return;const LL=mpL();if(!MP.medidaL)MP.medidaL=LL.layerGroup().addTo(MP.map);MP.medidaL.clearLayers();ttLimpa("med");
   const via=r&&r.coords&&r.coords.length>1?r.coords:[[+de.lat,+de.lng],[+l.lat,+l.lng]];
-  LL.polyline(via,{color:"#ffffff",weight:9,opacity:.9,lineJoin:"round",interactive:false}).addTo(MP.medidaL);
-  LL.polyline(via,{color:"#e65100",weight:5,opacity:.95,lineJoin:"round",dashArray:r?null:"8 8",interactive:false}).addTo(MP.medidaL);
+  LL.polyline(via,{color:"#ffffff",weight:9,opacity:.9,lineJoin:"round",interactive:false,className:"rtb-med"}).addTo(MP.medidaL);
+  LL.polyline(via,{color:"#e65100",weight:5,opacity:.95,lineJoin:"round",dashArray:r?null:"8 8",interactive:false,className:"rtb-med"}).addTo(MP.medidaL);
   const ban=$("#mpMedeBan");ban.querySelector("span").textContent=r?" → "+l.nome+": "+mpFmt(r.km)+" km · "+fmtMin(r.min)+" · Baú "+brl(custoDe(r.km,"Baú"))+" · Poli "+brl(custoDe(r.km,"Poliguindaste")):" → "+l.nome}
 /* ---------- 9.32: trânsito agora (TomTom, grátis com chave) e mapa ao vivo do Waze ---------- */
 const ttChave=()=>String((S.cfg&&S.cfg.tomtomKey)||"").trim();
@@ -3822,6 +3870,7 @@ const mrTemC=p=>!!p&&p.lat!=null&&p.lng!=null&&p.lat!==""&&isFinite(+p.lat)&&isF
 const MR_SERV=t=>/^(Coleta|Troca de caçamba|Mobilização|Entrega|Descarte)$/.test(t);
 function mrTipoDe(l,pos){if(l&&mpEhGalpao(l))return pos===0?"Saída":"Retorno";if(l&&l.tipo==="destino")return"Descarte";return"Coleta"}
 function mrAba(t){MR.tab=t;const sd=$("#mpSide");sd.classList.toggle("tmonta",t==="monta");
+  if(t==="monta"){if(MR.tt&&MR.tt.rotas&&MR.tt.k===MR.resKey)ttMostra("monta",{rotas:MR.tt.rotas})}else if(MP.ttJobs&&MP.ttJobs.length)ttDia();
   document.querySelectorAll("#mpTabs [data-mtab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.mtab===t)));
   if(t==="monta")sd.classList.remove("mini");mrRender()}
 function mrMudou(abrir,ajustar){mrGuarda();if(abrir)mrAba("monta");else mrRender();mrCalc({ajustar})}
@@ -3852,17 +3901,17 @@ async function mrCalc(o){o=o||{};const seq=++MR.seq;const cs=MR.p.filter(mrTemC)
   catch(e){if(seq!==MR.seq)return;MR.msg=rrErro(e)}
   finally{if(seq===MR.seq){MR.calc=false;mrDesenha(false);mrRender();mrTT()}}}
 async function mrTT(){const cs=MR.p.filter(mrTemC);if(cs.length<2||!MR.res||!MP.map)return;const k=MR.resKey;if(MR.tt&&MR.tt.k===k&&Date.now()-MR.tt.t<180000)return;
-  const LL=mpL();if(!MP.ttM)MP.ttM=LL.layerGroup().addTo(MP.map);MP.ttM.clearLayers();
-  const put=h=>{MR.tt={k,h,t:Date.now()};const el=$("#mrTT");if(el)el.innerHTML=h};
+  const put=(h,rotas)=>{MR.tt={k,h,rotas:rotas||null,t:Date.now()};const el=$("#mrTT");if(el)el.innerHTML=rotas?ttPainel("monta",{titulo:"Se sair agora, com trânsito",paradas:true}):h};
   if(!ttChave()){put('<div class="ttbox ttmsg">'+ttErro({tt:"semchave"})+'</div>');return}
-  put('<div class="ttbox"><small class="ttf">🚦 Calculando o trânsito de agora…</small></div>');
-  try{const rotas=await ttRota(cs.map(p=>({lat:+p.lat,lng:+p.lng})),2);if(MR.resKey!==k)return;ttDesenha(MP.ttM,rotas);put(ttResumo(rotas,{titulo:"Se sair agora, com trânsito",paradas:true,alt:true}))}
-  catch(e){if(MR.resKey===k)put('<div class="ttbox ttmsg">'+ttErro(e)+'</div>')}}
-function mrDesenha(ajustar){if(!MP.map)return;const LL=mpL();if(!MP.monta)MP.monta=LL.layerGroup().addTo(MP.map);MP.monta.clearLayers();if(MP.ttM&&!(MR.tt&&MR.tt.k===MR.resKey&&MR.res))MP.ttM.clearLayers();
+  if(!MR.tt||MR.tt.k!==k)put('<div class="ttbox"><small class="ttf">🚦 Calculando o trânsito de agora…</small></div>');
+  try{const rotas=await ttRota(cs.map(p=>({lat:+p.lat,lng:+p.lng})),2);if(MR.resKey!==k)return;
+    ttMostra("monta",{rotas,cor:"#6a1b9a",cls:"monta",painel:()=>{const el=$("#mrTT");if(el)el.innerHTML=ttPainel("monta",{titulo:"Se sair agora, com trânsito",paradas:true})}});put("",rotas)}
+  catch(e){if(MR.resKey===k){ttLimpa("monta");put('<div class="ttbox ttmsg">'+ttErro(e)+'</div>')}}}
+function mrDesenha(ajustar){if(!MP.map)return;const LL=mpL();if(!MP.monta)MP.monta=LL.layerGroup().addTo(MP.map);MP.monta.clearLayers();if(!(MR.tt&&MR.tt.k===MR.resKey&&MR.res&&MR.tt.rotas))ttLimpa("monta");
   const cs=MR.p.map((p,i)=>({p,i})).filter(x=>mrTemC(x.p));if(!cs.length)return;
   const via=MR.res&&MR.res.coords&&MR.res.coords.length>1?MR.res.coords:cs.map(x=>[+x.p.lat,+x.p.lng]);
-  if(cs.length>1){LL.polyline(via,{color:"#ffffff",weight:9,opacity:.9,lineJoin:"round",interactive:false}).addTo(MP.monta);
-    const op={color:"#6a1b9a",weight:5.5,opacity:.95,lineJoin:"round",interactive:false};if(!MR.res)op.dashArray="8 8";LL.polyline(via,op).addTo(MP.monta)}
+  if(cs.length>1){LL.polyline(via,{color:"#ffffff",weight:9,opacity:.9,lineJoin:"round",interactive:false,className:"rtb-monta"}).addTo(MP.monta);
+    const op={color:"#6a1b9a",weight:5.5,opacity:.95,lineJoin:"round",interactive:false,className:"rtb-monta"};if(!MR.res)op.dashArray="8 8";LL.polyline(via,op).addTo(MP.monta)}
   const grp=new Map();cs.forEach(x=>{const k=(+x.p.lat).toFixed(5)+","+(+x.p.lng).toFixed(5);if(!grp.has(k))grp.set(k,[]);grp.get(k).push(x)});
   for(const g of grp.values()){const txt=g.map(x=>x.i+1).join("·");const w=txt.length>2?Math.max(24,txt.length*7+12):24;
     LL.marker([+g[0].p.lat,+g[0].p.lng],{zIndexOffset:2000,icon:LL.divIcon({className:"",html:'<div class="mmr'+(txt.length>2?" w":"")+'">'+txt+'</div>',iconSize:[w,24],iconAnchor:[w/2,60]})})
@@ -3885,7 +3934,7 @@ function mrRender(){const box=$("#mrPane");if(!box)return;const n=MR.p.length;co
         '<div class="mrrow"><span class="mrn">'+(i+1)+'</span><div class="mrtx"><div class="mrt1"><select class="mrtipo" data-i="'+i+'" aria-label="Tipo da parada '+(i+1)+'">'+TIPOS.map(t=>'<option'+(t===p.tipo?' selected':'')+'>'+t+'</option>').join("")+'</select><b>'+esc(p.nome)+'</b></div>'+
         (p.end&&p.end!==p.nome?'<small>'+esc(p.end)+'</small>':'')+((eta||sc)?'<small class="mreta">'+eta+(sc?' ⚠ sem posição: fica fora do caminho':'')+'</small>':'')+'</div>'+
         '<span class="mrbt"><button type="button" data-mr="up" data-i="'+i+'" title="Subir" aria-label="Subir"'+(i?'':' disabled')+'>↑</button><button type="button" data-mr="dn" data-i="'+i+'" title="Descer" aria-label="Descer"'+(i<n-1?'':' disabled')+'>↓</button><button type="button" data-mr="rm" data-i="'+i+'" title="Tirar da rota" aria-label="Tirar da rota">✕</button></span></div></li>'}).join("")+'</ol>';
-    h+='<div class="mrsum">'+(r?'<b>'+mpFmt(r.km)+' km</b> · '+fmtMin(r.min)+' dirigindo'+(E2.fim?' · fim previsto <b>'+E2.fim+'</b>':'')+'<span class="mrcusto">💰 Custo previsto <b>'+brl(custoDe(r.km,MR.cam))+'</b> <small>('+(MR.cam==="Poliguindaste"?"Poli":"Baú")+' · '+brl(custoKm(MR.cam))+'/km)</small></span><span class="ttslot" id="mrTT">'+(MR.tt&&MR.tt.k===MR.resKey?MR.tt.h:'')+'</span><small>Pelas ruas, calculado pelo Google (sem o trânsito do momento).</small>'
+    h+='<div class="mrsum">'+(r?'<b>'+mpFmt(r.km)+' km</b> · '+fmtMin(r.min)+' dirigindo'+(E2.fim?' · fim previsto <b>'+E2.fim+'</b>':'')+'<span class="mrcusto">💰 Custo previsto <b>'+brl(custoDe(r.km,MR.cam))+'</b> <small>('+(MR.cam==="Poliguindaste"?"Poli":"Baú")+' · '+brl(custoKm(MR.cam))+'/km)</small></span><span class="ttslot" id="mrTT">'+(MR.tt&&MR.tt.k===MR.resKey?(MR.tt.rotas?ttPainel("monta",{titulo:"Se sair agora, com trânsito",paradas:true}):MR.tt.h):'')+'</span><small>Pelas ruas, calculado pelo Google (sem o trânsito do momento).</small>'
       :MR.calc?'Calculando o caminho pelas ruas…':MR.msg?'<span class="mrerr">'+esc(MR.msg)+'</span>':'Adicione pelo menos 2 paradas com posição no mapa.')+'</div>';
     h+='<div class="mracts"><button type="button" class="btn sm" data-mr="otim" title="Mantém Saída, Descarte e Retorno no lugar e reorganiza as coletas entre eles">⚡ Otimizar ordem</button><button type="button" class="btn sm" data-mr="galpao">➕ Galpão</button><button type="button" class="btn sm" data-mr="gm">Abrir no Google Maps</button><button type="button" class="btn sm" data-mr="julia">✨ Perguntar à Júlia</button><button type="button" class="btn sm primary" data-mr="criar">Criar rota na agenda</button></div>'}
   if(MR.antes)h+='<div class="mrundo"><button type="button" data-mr="desfaz">↶ Voltar à rota anterior</button></div>';
@@ -5134,7 +5183,7 @@ $("#btnLogout").addEventListener("click",()=>{API.logout();location.reload()});
 /* ---------- atualização automática da tela ----------
    Ao abrir, confere se existe uma versão mais nova desta página no GitHub.
    Se existir, baixa e recarrega sozinha, sem precisar de Ctrl+Shift+R. */
-const VERSAO_TELA="9.36";
+const VERSAO_TELA="9.37";
 (async()=>{try{if(location.protocol!=="https:")return;
   const r=await fetch(location.pathname,{cache:"reload",credentials:"omit"});if(!r.ok)return;
   const m=(await r.text()).match(/const VERSAO_TELA="([^"]+)"/);
