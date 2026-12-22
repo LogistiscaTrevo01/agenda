@@ -594,6 +594,9 @@ svg.pin{flex:none;display:inline-block;vertical-align:-3px}
 .stop .sbtns a.smap:hover{background:var(--line-soft)}
 .cancelnote{display:none;margin-top:6px;font-size:13px;color:var(--cancel);font-weight:600}
 .cancelnote.show{display:block}
+.cancelnote label{display:block;margin:10px 0 4px;color:var(--ink,inherit)}.cancelnote textarea{width:100%;font-weight:400}
+.ev .mcanc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-style:italic}.ev.short .mcanc{display:none}
+.mcl{font-size:12.5px;color:var(--cancel);margin-top:3px;overflow-wrap:anywhere}
 /* janelas grandes */
 .modal.wide{width:min(980px,100%)}
 .mbody{padding:4px 18px 18px}
@@ -914,6 +917,10 @@ body.mapopen .jpanel{z-index:60}
 .ttsub-dia-bau .rtb-dia-bau,.ttsub-dia-poli .rtb-dia-poli,.ttsub-monta .rtb-monta,.ttsub-med .rtb-med{opacity:0}
 .mpdist .mdt{margin-top:4px;padding-top:4px;border-top:1px dashed #d8cce9;font-size:12.5px}
 body.mapopen #scrim2{z-index:70}
+/* 9.38: a janela "Galpão, custos e trânsito" abre na frente dos Cadastros; faixa da Júlia só aparece com proposta */
+#scrim2{z-index:55}
+#hVideo #hVid{width:100%;max-width:900px;height:auto;aspect-ratio:16/9;max-height:62vh}
+.jprop[hidden]{display:none!important}#fJulia:not([hidden]){display:block!important}#fJulia b{display:inline!important}
 .custobox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;background:color-mix(in srgb,var(--line) 14%,var(--surface))}
 .custohd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.custohd b{font-size:14px}.custohd small{color:var(--muted);font-size:12.5px}
 .custogrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1175,7 +1182,8 @@ body.mapopen #scrim2{z-index:70}
           <button type="button" class="done" data-v="Concluído" aria-pressed="false">✓ Concluído</button>
           <button type="button" class="cancel" data-v="Cancelado" aria-pressed="false">✕ Cancelado</button>
         </div>
-        <div class="cancelnote" id="fCancelNote">A rota continua salva e aparece em vermelho na agenda. Para tirar de vez, use “Excluir”.</div>
+        <div class="cancelnote" id="fCancelNote">A rota continua salva e aparece em vermelho na agenda. Para tirar de vez, use “Excluir”.
+          <label for="fMotCanc">Motivo do cancelamento <small>(opcional)</small></label><textarea id="fMotCanc" rows="2" maxlength="300" placeholder="Ex.: cliente pediu para remarcar"></textarea></div>
       </div>
       <div class="fld recwrap" id="fRecWrap">
         <label for="fFreq">↻ Repetir</label>
@@ -1243,6 +1251,16 @@ body.mapopen #scrim2{z-index:70}
       <p class="hint" id="scHint" style="margin:10px 0 0"></p>
     </div>
   </div>
+</div>
+<div class="scrim" id="scrimCanc" aria-hidden="true">
+  <form class="modal" id="cancForm" role="dialog" aria-modal="true" aria-labelledby="cnTitle" style="width:min(460px,100%)">
+    <header><h2 id="cnTitle">Cancelar esta rota?</h2><button class="icon-btn" type="button" data-cn="x" aria-label="Fechar">✕</button></header>
+    <div class="mbody" style="display:block;padding:4px 18px 18px">
+      <p id="cnQual" style="margin:8px 0 12px;font-weight:600"></p>
+      <div class="fld"><label for="cnTxt">Motivo do cancelamento <small>(opcional)</small></label><textarea id="cnTxt" rows="3" maxlength="300" placeholder="Ex.: cliente pediu para remarcar"></textarea></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" class="btn" data-cn="x">Voltar</button><button type="submit" class="btn danger" id="cnOk">Confirmar cancelamento</button></div>
+    </div>
+  </form>
 </div>
 <div class="scrim" id="scrimSearch" aria-hidden="true">
   <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="sTitle">
@@ -1376,15 +1394,14 @@ body.mapopen #scrim2{z-index:70}
   <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="hTitle">
     <header><h2 id="hTitle">Ajuda · como usar a agenda</h2><button class="icon-btn" type="button" data-close="scrimHelp" aria-label="Fechar">✕</button></header>
     <div class="tabs" role="tablist" id="hTabs">
-      <button type="button" role="tab" data-ht="video" aria-selected="true">▶ Vídeo (3 min)</button>
+      <button type="button" role="tab" data-ht="video" aria-selected="true">▶ Vídeo (7 min)</button>
       <button type="button" role="tab" data-ht="passos" aria-selected="false">Passo a passo</button>
     </div>
     <div class="mbody">
       <div id="hVideo" class="hvideo">
         <video id="hVid" controls playsinline preload="none" poster="capa-tutorial.jpg"><source src="tutorial.mp4" type="video/mp4"></video>
         <div class="hchap"><span>Pular para:</span>
-          <button type="button" data-seek="11">1 · Entrar</button><button type="button" data-seek="34">2 · Criar a rota</button><button type="button" data-seek="80">3 · Dia a dia</button><button type="button" data-seek="109">4 · Buscar e cadastrar</button><button type="button" data-seek="137">5 · Mandar e exportar</button>
-        </div>
+          <button type="button" data-seek="15">1 · Entrar</button><button type="button" data-seek="40">2 · A tela</button><button type="button" data-seek="60">3 · Criar uma rota</button><button type="button" data-seek="156">4 · Dia a dia</button><button type="button" data-seek="203">5 · Buscar</button><button type="button" data-seek="230">6 · O mapa</button><button type="button" data-seek="295">7 · Júlia</button><button type="button" data-seek="335">8 · Auditoria</button><button type="button" data-seek="354">9 · Avisar o motorista</button><button type="button" data-seek="382">10 · Escritório</button><button type="button" data-seek="405">11 · Cadastros</button></div>
         <p class="hint" id="hVidErr" hidden>O vídeo ainda não foi enviado para o site. Use o passo a passo ao lado.</p>
       </div>
       <div id="hPassos" class="hpassos" hidden>
@@ -1408,14 +1425,14 @@ body.mapopen #scrim2{z-index:70}
           <li>Escolha a visão: <b>Semana</b>, <b>Dia</b> ou <b>Lista</b>. Use <b>Hoje</b>, ‹ › ou a data para navegar.</li>
           <li><b>Mudar horário:</b> no computador, arraste o card; para esticar, puxe a borda de baixo. No celular, <b>segure o dedo</b> no card até ele ficar tracejado e arraste; para esticar, segure a <b>barrinha de baixo</b>.</li>
           <li><b>Menu da rota:</b> botão direito (computador) ou segurar o dedo e soltar (celular). Nele você muda status, horário e caminhão, duplica, copia para o dia seguinte, <b>copia para colar em outro dia</b> (aparece uma barra embaixo: escolha o dia e clique em Colar, ou clique num horário vazio da agenda), manda no WhatsApp, abre o trajeto ou exclui.</li>
-          <li><b>Status:</b> fica automático pelo horário (Agendado → Em rota → Concluído). Você pode marcar manualmente. <b>Cancelado</b> fica em vermelho e continua salvo; para tirar de vez, use Excluir.</li>
+          <li><b>Status:</b> fica automático pelo horário (Agendado → Em rota → Concluído). Você pode marcar manualmente. <b>Cancelado</b> fica em vermelho e continua salvo; para tirar de vez, use Excluir. Ao cancelar, dá para escrever o <b>motivo</b>: ele aparece no card, na lista, na busca e no Excel da agenda.</li>
           <li>O <b>alfinete vermelho</b> abre no Google Maps o deslocamento entre uma rota e a próxima. O alfinete no nome do caminhão abre a rota do dia inteira.</li>
           <li>Um aviso vermelho de <b>conflito</b> aparece quando duas rotas do mesmo caminhão caem no mesmo horário.</li>
           <li>Errou? Use <b>Desfazer</b>, no aviso que aparece embaixo depois de cada mudança.</li></ol></details>
         <details><summary><b>4</b> Buscar rotas e Lista de MTRs</summary><ol>
           <li>Clique em <b>Buscar</b>. Digite cliente, resíduo, nº do MTR, motorista, endereço… A busca roda enquanto você digita, em <b>todas</b> as rotas.</li>
           <li>Use os filtros (caminhão, tipo de parada, status, MTR, anexos, período) ou os atalhos: Saídas, Coletas, Descartes, Canceladas…</li>
-          <li><b>Auditoria:</b> o botão <b>Auditoria</b> confere a semana na tela: horários que se cruzam, deslocamento que não dá tempo, saída depois das 07:20, sem motorista, sem MTR, parada sem endereço e destino fora do trajeto. Clique no item para abrir a rota. “Tempo real” consulta o Google Maps.</li>
+          <li><b>Auditoria:</b> o botão <b>Auditoria</b> confere a semana na tela: horários que se cruzam, deslocamento que não dá tempo, saída depois das 07:20, sem motorista, sem MTR, parada sem endereço e destino fora do trajeto. Clique no item para abrir a rota.</li>
           <li><b>Júlia (botão no canto de baixo, à direita):</b> a assistente com IA. Responde sobre a semana na tela (montar rota, clientes próximos, juntar rotas, auditoria). Ela só sugere; quem muda é você. A conversa fica aberta enquanto você mexe na agenda. Para ela saber as distâncias, use <b>Cadastros → Endereços → Calcular coordenadas</b>.</li>
           <li><b>Sem motorista:</b> o botão <b>Sem motorista</b> na barra de cima (o número vermelho é o que falta na semana na tela) abre a lista de todas as rotas e repetições sem motorista. Escolha o nome e clique em <b>Salvar</b> ali mesmo. Numa repetição, salvar preenche todos os dias. Também dá para preencher de uma vez todas as do mesmo caminhão.</li>
           <li>Clique num resultado para <b>abrir a rota</b>. O botão <b>Exportar resultado</b> gera um Excel.</li>
@@ -1796,6 +1813,8 @@ function clean(r){
   o.anexos=Array.isArray(r.anexos)?r.anexos.slice(0,40).map(a=>({id:String(a&&a.id||""),nome:String(a&&a.nome||"arquivo"),tipo:String(a&&a.tipo||""),tam:Number(a&&a.tam)||0})).filter(a=>/^[A-Za-z0-9_-]{8,80}$/.test(a.id)):[];
   const kr=kmNum(r.kmReal);if(kr){o.kmReal=kr;o.kmFonte=r.kmFonte==="Hodômetro"?"Hodômetro":"LW7"}
   const kp=kmNum(r.kmPrev);if(kp)o.kmPrev=kp;
+  /* 9.39: motivo do cancelamento só existe enquanto a rota está cancelada */
+  if(o.status==="Cancelado"){const mc=String(r.motivoCancel||"").trim().slice(0,300);if(mc)o.motivoCancel=mc}
   if(r.serie){o.serie=String(r.serie);o.serieData=String(r.serieData||"")}
   return o;
 }
@@ -2171,10 +2190,11 @@ function evHtml(it,hs,pin){
   const sub=r.cliente?r.servico:"";
   const meta=r.ini+"–"+r.fim+(r.destino?" · → "+r.destino:"");
   const ser=r.serie&&S.series.get(r.serie);
-  const tip=[title,sub,r.ini+" – "+r.fim,r.destino&&("Destino: "+r.destino),stopsOf(r).map((p,i)=>(i+1)+". "+p.tipo+": "+[p.local,p.endereco].filter(Boolean).join(" — ")).join("\n"),r.residuo&&("Resíduos: "+r.residuo),r.motorista&&("Motorista: "+r.motorista),r.mtr&&("MTR: "+r.mtr),r.obs&&("Observações/Orientações: "+r.obs),
+  const tip=[title,sub,r.ini+" – "+r.fim,r.destino&&("Destino: "+r.destino),stopsOf(r).map((p,i)=>(i+1)+". "+p.tipo+": "+[p.local,p.endereco].filter(Boolean).join(" — ")).join("\n"),r.residuo&&("Resíduos: "+r.residuo),r.motorista&&("Motorista: "+r.motorista),r.mtr&&("MTR: "+r.mtr),r.motivoCancel&&("Motivo do cancelamento: "+r.motivoCancel),r.obs&&("Observações/Orientações: "+r.obs),
     "Status: "+es+(r.auto?" (automático pelo horário)":" (definido manualmente)"),ser&&("↻ "+recSummary(ser)),conf&&"⚠ Conflito de horário"].filter(Boolean).join("\n");
   return '<div class="'+cls.join(" ")+'" data-id="'+esc(r.id)+'" tabindex="0" role="button" title="'+esc(tip)+'" style="top:'+top+'px;height:'+ht+'px;'+(it.cw?'left:calc('+it.cx+'% + 1px);right:auto;width:calc('+it.cw+'% - 3px)':it.cols>1?'left:calc('+(it.col*(it.area||100)/it.cols)+'% + 1px);right:auto;width:calc('+((it.area||100)/it.cols)+'% - 3px)':'left:'+(2+off)+'px;right:auto;width:calc('+(it.area||100)+'% - '+(4+off)+'px)')+';z-index:'+(2+it.col)+'">'+
     (conf?'<span class="flag">⚠ </span>':'')+(r.serie?'<span class="rec" aria-label="Repete">↻ </span>':'')+'<span class="t">'+esc(title)+'</span>'+
+    (r.motivoCancel?'<span class="mcanc">Motivo: '+esc(r.motivoCancel)+'</span>':'')+
     (sub?'<span class="s">'+esc(sub)+'</span>':'')+
     '<span class="m">'+esc(meta)+'</span>'+
     (stopsOf(r).length?'<span class="trail">'+PIN_S+' '+esc(trail(r))+'</span>':'')+
@@ -2189,7 +2209,7 @@ function renderList(wd){
   wd.forEach(d=>{const ds=iso(d);const rs=routesOn(ds);if(!rs.length)return;any=true;
     h+='<h3>'+DAYN[d.getDay()]+' · '+ddmm(d)+(ds===today?' · hoje':'')+'</h3><table><thead><tr><th>Horário</th><th>Caminhão</th><th>Cliente</th><th>Serviço</th><th>Destino</th><th>Trajeto</th><th>Resíduos</th><th>Motorista</th><th>MTR</th><th>Status</th></tr></thead><tbody>';
     rs.forEach(r=>{const c=conflictsOf(r.id,r).length;const es=eff(r);const sc=es==="Em rota"?"rota":es==="Concluído"?"done":es==="Cancelado"?"cancel":"";
-      h+='<tr data-id="'+esc(r.id)+'" class="'+(r.status==="Cancelado"?"cancel":"")+'"><td class="num">'+(c?'⚠ ':'')+(r.serie?'↻ ':'')+esc(r.ini)+'–'+esc(r.fim)+'</td><td><span class="pill '+truckCls(r.caminhao)+'">'+esc(r.caminhao)+'</span></td><td>'+esc(r.cliente)+'</td><td>'+esc(r.servico)+'</td><td>'+esc(r.destino)+'</td><td>'+(stopsOf(r).length?'<a href="'+esc(routeOne(r).url)+'" target="_blank" rel="noopener" class="maplink" style="float:none">'+PIN_S+' '+esc(trail(r))+'</a>':'')+'</td><td>'+esc(r.residuo)+'</td><td>'+esc(r.motorista)+'</td><td>'+esc(r.mtr)+(r.anexos&&r.anexos.length?' <span title="Anexos">'+ic("clip")+r.anexos.length+'</span>':'')+'</td><td><span class="st '+sc+'" title="'+(r.auto?"Automático pelo horário":"Definido manualmente")+'">'+esc(es)+(r.auto&&es!=="Cancelado"?" "+ic("clock"):"")+'</span></td></tr>'});
+      h+='<tr data-id="'+esc(r.id)+'" class="'+(r.status==="Cancelado"?"cancel":"")+'"><td class="num">'+(c?'⚠ ':'')+(r.serie?'↻ ':'')+esc(r.ini)+'–'+esc(r.fim)+'</td><td><span class="pill '+truckCls(r.caminhao)+'">'+esc(r.caminhao)+'</span></td><td>'+esc(r.cliente)+'</td><td>'+esc(r.servico)+'</td><td>'+esc(r.destino)+'</td><td>'+(stopsOf(r).length?'<a href="'+esc(routeOne(r).url)+'" target="_blank" rel="noopener" class="maplink" style="float:none">'+PIN_S+' '+esc(trail(r))+'</a>':'')+'</td><td>'+esc(r.residuo)+'</td><td>'+esc(r.motorista)+'</td><td>'+esc(r.mtr)+(r.anexos&&r.anexos.length?' <span title="Anexos">'+ic("clip")+r.anexos.length+'</span>':'')+'</td><td><span class="st '+sc+'" title="'+(r.auto?"Automático pelo horário":"Definido manualmente")+'">'+esc(es)+(r.auto&&es!=="Cancelado"?" "+ic("clock"):"")+'</span>'+(r.motivoCancel?'<div class="mcl">'+esc(r.motivoCancel)+'</div>':'')+'</td></tr>'});
     h+='</tbody></table>'});
   let sh="";
   if(S.series.size){sh='<h3>↻ Rotas que se repetem</h3><table><thead><tr><th>Caminhão</th><th>Cliente / serviço</th><th>Repetição</th></tr></thead><tbody>';
@@ -2221,7 +2241,7 @@ function fillFields(r){
   if(E){E.anexos=(r.anexos||[]).slice();E.newUploads=E.newUploads||[]}setTimeout(renderAnexos,0);
   $("#fData").value=r.data||"";$("#fIni").value=r.ini||"";$("#fFim").value=r.fim||"";
   $("#fCli").value=r.cliente||"";$("#fSrv").value=r.servico||"";$("#fDest").value=r.destino||"";setRes(cleanRes(r));
-  $("#fMot").value=r.motorista||"";$("#fMtr").value=r.mtr||"";mtrRender();$("#fObs").value=r.obs||"";$("#fKmReal").value=r.kmReal?mpFmt(r.kmReal):"";$("#fKmFonte").value=r.kmFonte==="Hodômetro"?"Hodômetro":"LW7";FKM.km=null;FKM.key="";FKM.linha="";
+  $("#fMot").value=r.motorista||"";$("#fMtr").value=r.mtr||"";mtrRender();$("#fObs").value=r.obs||"";$("#fMotCanc").value=r.motivoCancel||"";$("#fKmReal").value=r.kmReal?mpFmt(r.kmReal):"";$("#fKmFonte").value=r.kmFonte==="Hodômetro"?"Hodômetro":"LW7";FKM.km=null;FKM.key="";FKM.linha="";
   const st=stopsOf(r);setStops(st.length?st:(r.id||r.inicio?[]:[{tipo:"Coleta",local:"",endereco:""},{tipo:"Descarte",local:"",endereco:""}]));
   $("#fDest").dataset.prev=r.destino||"";sugCli();
   pick("#fTruck",r.caminhao||"Baú");$("#fAuto").checked=r.auto!==false&&r.status!=="Cancelado";pick("#fStatus",r.status||"Agendado");
@@ -2345,7 +2365,7 @@ $("#fScope").addEventListener("click",e=>{const b=e.target.closest("button");if(
 function closeForm(){
   if(E&&!E.saved&&E.newUploads&&E.newUploads.length&&S.assets){const ids=E.newUploads.slice();ids.forEach(id=>S.assets.delete(id).catch(()=>{}))}
   $("#scrim").classList.remove("open");$("#scrim").setAttribute("aria-hidden","true");E=null}
-function formData(){return{data:$("#fData").value,caminhao:picked("#fTruck"),ini:$("#fIni").value,fim:$("#fFim").value,cliente:$("#fCli").value.trim(),servico:$("#fSrv").value.trim(),destino:$("#fDest").value.trim(),residuos:getRes(),residuo:resText(getRes()),motorista:$("#fMot").value.trim(),mtr:$("#fMtr").value.trim(),status:($("#fAuto").checked&&picked("#fStatus")!=="Cancelado")?"Agendado":picked("#fStatus"),obs:$("#fObs").value.trim(),auto:$("#fAuto").checked&&picked("#fStatus")!=="Cancelado",endColeta:"",endDestino:"",paradas:getStops(),anexos:(E&&E.anexos&&!seriesMode())?E.anexos.slice():[],kmReal:$("#fKmReal").value.trim(),kmFonte:$("#fKmFonte").value,kmPrev:(FKM.km&&FKM.key===fkmChave(getStops()))?FKM.km:""}}
+function formData(){return{data:$("#fData").value,caminhao:picked("#fTruck"),ini:$("#fIni").value,fim:$("#fFim").value,cliente:$("#fCli").value.trim(),servico:$("#fSrv").value.trim(),destino:$("#fDest").value.trim(),residuos:getRes(),residuo:resText(getRes()),motorista:$("#fMot").value.trim(),mtr:$("#fMtr").value.trim(),status:($("#fAuto").checked&&picked("#fStatus")!=="Cancelado")?"Agendado":picked("#fStatus"),obs:$("#fObs").value.trim(),motivoCancel:$("#fMotCanc").value.trim(),auto:$("#fAuto").checked&&picked("#fStatus")!=="Cancelado",endColeta:"",endDestino:"",paradas:getStops(),anexos:(E&&E.anexos&&!seriesMode())?E.anexos.slice():[],kmReal:$("#fKmReal").value.trim(),kmFonte:$("#fKmFonte").value,kmPrev:(FKM.km&&FKM.key===fkmChave(getStops()))?FKM.km:""}}
 function updateFormState(){
   if(!E)return;
   const f=formData();const a=toMin(f.ini),b=toMin(f.fim);const sm=seriesMode();
@@ -2474,7 +2494,7 @@ $("#fStops").addEventListener("input",e=>{const row=e.target.closest(".stop");if
   if(e.target.classList.contains("slocal")){const a=row.querySelector(".send");if(!a.value||a.dataset.auto){const v=lookupAddr(e.target.value.trim());a.value=v;a.dataset.auto=v?"1":""}sugCli()}});
 $("#fromPrev").addEventListener("click",e=>{const a=e.target.closest("[data-addfrom]");if(!a)return;e.preventDefault();const fp=$("#fromPrev");addStop({tipo:"Saída",local:fp.dataset.local||"",endereco:fp.dataset.addr||""},true)});
 $("#form").addEventListener("change",updateFormState);
-["#fTruck","#fStatus"].forEach(sel=>$(sel).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;pick(sel,b.dataset.v);if(sel==="#fStatus")$("#fAuto").checked=false;updateFormState()}));
+["#fTruck","#fStatus"].forEach(sel=>$(sel).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;pick(sel,b.dataset.v);if(sel==="#fStatus")$("#fAuto").checked=false;updateFormState();if(sel==="#fStatus"&&b.dataset.v==="Cancelado")$("#fMotCanc").focus()}));
 $("#fDias").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"));updateFormState()});
 $("#fAuto").addEventListener("change",()=>{if($("#fAuto").checked&&picked("#fStatus")==="Cancelado")pick("#fStatus","Agendado");updateFormState()});
 $("#form").addEventListener("submit",async e=>{
@@ -2556,7 +2576,7 @@ $("#mEnd").addEventListener("click",async()=>{
 $("#mWa").addEventListener("click",()=>{if(!E)return;const f=formData();if(!f.data)return;
   const it=E.kind==="new"?null:Object.assign({id:E.id},f);openWA(f.data,f.caminhao,it)});
 $("#btnRotaMapa").addEventListener("click",()=>{const r=formRota();if(!r.paradas.length){toast("Coloque as paradas do trajeto primeiro");return}verRotaNoMapa(r)});
-$("#mDup").addEventListener("click",()=>{E={kind:"new",anexos:(E&&E.anexos||[]).slice(),newUploads:(E&&E.newUploads||[]).slice()};$("#mTitle").textContent="Nova rota (cópia)";$("#fAuto").checked=true;fillRec(null,$("#fData").value);applyMode();$("#fData").focus();toast("Ajuste a data e salve a cópia")});
+$("#mDup").addEventListener("click",()=>{E={kind:"new",anexos:(E&&E.anexos||[]).slice(),newUploads:(E&&E.newUploads||[]).slice()};$("#mTitle").textContent="Nova rota (cópia)";$("#fAuto").checked=true;$("#fMotCanc").value="";fillRec(null,$("#fData").value);applyMode();$("#fData").focus();toast("Ajuste a data e salve a cópia")});
 function openPatio(){$("#pEnd").value=S.patio;const ck=(S.cfg&&S.cfg.custoKm)||{};$("#pCBau").value=mpFmt(ck["Baú"]||CUSTO_KM_PADRAO["Baú"]);$("#pCPoli").value=mpFmt(ck.Poliguindaste||CUSTO_KM_PADRAO.Poliguindaste);$("#pTT").value=ttChave();$("#scrim2").classList.add("open");$("#scrim2").setAttribute("aria-hidden","false");setTimeout(()=>$("#pEnd").focus(),30)}
 function closePatio(){$("#scrim2").classList.remove("open");$("#scrim2").setAttribute("aria-hidden","true")}
 $("#pClose").addEventListener("click",closePatio);$("#pCancel").addEventListener("click",closePatio);
@@ -2772,7 +2792,7 @@ function resRowS(id,r,q){const es=eff(r);const d=parseIso(r.data);
   const tags=[[(r.residuos||[]).length,"recycle",resText(r.residuos||[])],[stopsOf(r).length,"pin",trail(r)],[r.mtr,"file","MTR "+r.mtr],[r.motorista,"user",r.motorista],[(r.anexos||[]).length,"clip",String((r.anexos||[]).length)]]
     .filter(x=>x[0]).map(x=>'<span class="tg">'+(x[1]==="pin"?PIN_S:ic(x[1]))+' '+hl(x[2],q)+'</span>').join("");
   return '<div class="sres'+(es==="Cancelado"?" cancel":"")+'" data-go="'+esc(r.data)+'" data-id="'+esc(id)+'"><span class="num">'+DAYN[d.getDay()].slice(0,3)+' '+ddmm(d)+'/'+d.getFullYear()+'</span><span class="num">'+esc(r.ini)+'–'+esc(r.fim)+'</span><span class="pill '+truckCls(r.caminhao)+' tr">'+esc(r.caminhao)+'</span><span class="sv">'+(r.serie?'↻ ':'')+'<b>'+hl(r.cliente||r.servico||"(sem título)",q)+'</b>'+(r.cliente&&r.servico?' · '+hl(r.servico,q):'')+'</span><span class="st stt '+(es==="Em rota"?"rota":es==="Concluído"?"done":es==="Cancelado"?"cancel":"")+'">'+esc(es)+'</span>'+
-    (tags?'<span class="tags">'+tags+'</span>':'')+'</div>'}
+    (r.motivoCancel?'<span class="tags mcl">Motivo do cancelamento: '+esc(r.motivoCancel)+'</span>':'')+(tags?'<span class="tags">'+tags+'</span>':'')+'</div>'}
 let sSeq=0;S.sLast=null;
 const sMode=()=>picked("#sMode")||"rotas";
 const isNA=t=>/^(n\.?\s*a\.?|n\/a|nao se aplica|nao tem|sem mtr|-+)$/.test(norm(t));
@@ -2905,7 +2925,7 @@ function xTitle(ws,title,sub,ncols){
 }
 function xHead(ws,row,heads){const r=ws.getRow(row);heads.forEach((h,i)=>{const c=r.getCell(i+1);c.value=h;c.font={name:"Calibri",bold:true,size:11,color:{argb:XC.white}};c.fill=xFill(XC.head);c.alignment={vertical:"middle",horizontal:"center",wrapText:true};c.border=xBorder()});r.height=26}
 function xLines(v,w){return String(v==null?"":v).split("\n").reduce((n,l)=>n+Math.max(1,Math.ceil(l.length/Math.max(4,w*1.12-1))),0)}
-const COLS=[["Data",12],["Dia",10],["Caminhão",14],["Início",8],["Fim",8],["Horas",7],["Cliente",24],["Serviço / descrição",34],["Resíduos",28],["Destino",18],["Trajeto (paradas e endereços)",58],["Motorista",16],["Nº MTR",14],["Status",13],["Repete",9],["Observações/Orientações",34],["Anexos",8]];
+const COLS=[["Data",12],["Dia",10],["Caminhão",14],["Início",8],["Fim",8],["Horas",7],["Cliente",24],["Serviço / descrição",34],["Resíduos",28],["Destino",18],["Trajeto (paradas e endereços)",58],["Motorista",16],["Nº MTR",14],["Status",13],["Repete",9],["Observações/Orientações",34],["Anexos",8],["Motivo do cancelamento",30]];
 function rotasSheet(wb,list,title,sub){
   const ws=wb.addWorksheet("Rotas",{properties:{tabColor:{argb:"FF0F6CBD"}},pageSetup:{orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}}});
   ws.columns=COLS.map(([,w])=>({width:w}));
@@ -2915,13 +2935,13 @@ function rotasSheet(wb,list,title,sub){
     if(r.data!==last){band=!band;last=r.data}
     const es=eff(r);const d=parseIso(r.data);
     const traj=stopsOf(r).map((p,j)=>(j+1)+". "+p.tipo+": "+[p.local,p.endereco].filter(Boolean).join(" – ")).join("\n");
-    const vals=[xDate(r.data),DAYN[d.getDay()],r.caminhao,r.ini,r.fim,Math.round(hrs(r)*100)/100,r.cliente,r.servico,(r.residuos||[]).map(x=>resOne(x)).join("\n"),r.destino,traj,r.motorista,r.mtr,es,r.serie?"Sim":"",r.obs,(r.anexos||[]).length||""];
+    const vals=[xDate(r.data),DAYN[d.getDay()],r.caminhao,r.ini,r.fim,Math.round(hrs(r)*100)/100,r.cliente,r.servico,(r.residuos||[]).map(x=>resOne(x)).join("\n"),r.destino,traj,r.motorista,r.mtr,es,r.serie?"Sim":"",r.obs,(r.anexos||[]).length||"",r.motivoCancel||""];
     const row=ws.getRow(5+i);row.values=vals;
     let lines=1;
-    vals.forEach((v,k)=>{const c=row.getCell(k+1);c.border=xBorder();c.alignment={vertical:"top",wrapText:[6,7,8,9,10,15].includes(k),horizontal:[0,3,4,5,13,14,16].includes(k)?"center":"left"};
+    vals.forEach((v,k)=>{const c=row.getCell(k+1);c.border=xBorder();c.alignment={vertical:"top",wrapText:[6,7,8,9,10,15,17].includes(k),horizontal:[0,3,4,5,13,14,16].includes(k)?"center":"left"};
       c.font={name:"Calibri",size:10.5,color:{argb:es==="Cancelado"?XC.cancI:"FF1C2533"}};
       if(band)c.fill=xFill(XC.band);
-      if(typeof v==="string"&&[6,7,8,9,10,15].includes(k))lines=Math.max(lines,xLines(v,COLS[k][1]))});
+      if(typeof v==="string"&&[6,7,8,9,10,15,17].includes(k))lines=Math.max(lines,xLines(v,COLS[k][1]))});
     row.getCell(1).numFmt="dd/mm/yyyy";row.getCell(6).numFmt="0.0";
     const tc=row.getCell(3);tc.fill=xFill(r.caminhao==="Poliguindaste"?XC.poli:XC.bau);tc.font={name:"Calibri",size:10.5,bold:true,color:{argb:r.caminhao==="Poliguindaste"?XC.poliI:XC.bauI}};
     const sc=row.getCell(14);
@@ -4130,7 +4150,7 @@ function planServico(r){const s=norm(r.servico);if(/mobiliza/.test(s)||stopsOf(r
 const planData=ds=>{const d=parseIso(ds);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()};
 function planLinhas(r){const res=(r.residuos||[]).length?r.residuos:[{tipo:"",qtd:""}];const mt=mtrSplit(r.mtr);const dt=planData(r.data);
   const um=v=>String(v||"").replace(/\s*[\r\n]+\s*/g," · ").replace(/\s{2,}/g," ").trim();
-  const obs=[um(r.servico),um(r.obs)].filter(Boolean).join(" | ");
+  const obs=um(r.servico); // 9.39: só a descrição do serviço; Observações/Orientações do card não vão para a planilha
   const brutos=partesDestino(r.cliente),cls=planClientes(r),multi=cls.length>1,sv=planServico(r),parc=PLAN_PARC[r.caminhao]||"Trevo";
   const ci=(x,i)=>{if(!multi)return 0;const k=norm(x.cliente||"");const j=brutos.findIndex(p=>norm(p)===k);return j>=0?j:Math.min(i,cls.length-1)};
   const ls=res.map((x,i)=>({x,i,c:ci(x,i)}));
@@ -4635,7 +4655,7 @@ $("#cBody").addEventListener("click",async e=>{const b=e.target.closest("[data-j
     catch(x){b.disabled=false;writeErr(x)}}});
 function confirmaTexto(top){if(top.dataset.cpfok==="1")return true;top.dataset.cpfok="1";toast("Parece ter um CPF no texto. Tire antes de salvar (o texto vai para o Google). Se não for CPF, clique em Salvar de novo.");return false}
 /* ---------- copiar uma rota e colar em outro dia ---------- */
-function clipBody(r){const b=clean(r);["serie","serieData","id","virtual","excluidas","freq","inicio"].forEach(k=>delete b[k]);b.status="Agendado";b.auto=true;delete b.atualizado;return b}
+function clipBody(r){const b=clean(r);["serie","serieData","id","virtual","excluidas","freq","inicio","motivoCancel"].forEach(k=>delete b[k]);b.status="Agendado";b.auto=true;delete b.atualizado;return b}
 function clipSet(r){S.clip=clipBody(r);try{localStorage.setItem("agendaClip",JSON.stringify(S.clip))}catch(e){}clipShow();toast("Rota copiada. Escolha o dia na barra de baixo ou clique num horário vazio da agenda.")}
 function clipClear(){S.clip=null;try{localStorage.removeItem("agendaClip")}catch(e){}clipShow()}
 function clipShow(){const b=$("#clipBar");if(!b)return;const c=S.clip;document.body.classList.toggle("colando",!!c);if(!c){b.classList.remove("show");b.innerHTML="";return}
@@ -4730,8 +4750,16 @@ async function applyToSeries(r,changes,id,msg){
   const s=S.series.get(r.serie);const ch={};["ini","fim","caminhao"].forEach(k=>{if(changes[k]!=null)ch[k]=changes[k]});
   const sn=[];const ok=await mudarSerie(r.serie,r.serieData||r.data,Object.assign({},s,ch),sn);
   if(ok)offerUndo(msg+" · em todos os próximos dias da repetição",sn);return ok}
+/* 9.39: ao cancelar pelo menu do card, pergunta o motivo (opcional). Em rota já cancelada, serve para escrever ou corrigir o motivo */
+let CANC=null;
+function pedeMotivo(id,r){if(!guard())return;CANC=id;const ja=r.status==="Cancelado";$("#cnTitle").textContent=ja?"Motivo do cancelamento":"Cancelar esta rota?";$("#cnOk").textContent=ja?"Salvar motivo":"Confirmar cancelamento";
+  $("#cnQual").textContent=[r.cliente||r.servico||"Rota",ddmm(parseIso(r.data)),r.ini+"–"+r.fim,r.caminhao].join(" · ")+(r.serie&&!ja?" (só este dia)":"");$("#cnTxt").value=r.motivoCancel||"";openModal("scrimCanc");setTimeout(()=>$("#cnTxt").focus(),30)}
+function fechaMotivo(){CANC=null;closeModal("scrimCanc")}
+$("#cancForm").addEventListener("submit",e=>{e.preventDefault();const id=CANC,m=$("#cnTxt").value.trim();fechaMotivo();if(id)ctxSave(id,{status:"Cancelado",auto:false,motivoCancel:m},"Status: Cancelado"+(m?" · "+m.slice(0,60):""))});
+$("#scrimCanc").addEventListener("click",e=>{if(e.target.id==="scrimCanc"||e.target.closest("[data-cn]"))fechaMotivo()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&CANC)fechaMotivo()});
 async function ctxSave(id,changes,msg){
-  const r=S.items.get(id);if(!r||!guard())return;const body=Object.assign(clean(r),changes);let ok,sn;
+  const r=S.items.get(id);if(!r||!guard())return;const body=Object.assign(clean(r),changes);if(body.status!=="Cancelado")delete body.motivoCancel;let ok,sn;
   if(r.serie&&S.series.has(r.serie)&&("ini" in changes||"caminhao" in changes)){
     const sc=await askScope(r,Object.assign({ini:r.ini,fim:r.fim},changes));if(!sc){render();return}
     if(sc==="all"){await applyToSeries(r,changes,id,msg);return}}
@@ -4753,11 +4781,12 @@ document.addEventListener("click",async e=>{
   if(a==="wa")return openWA(r.data,r.caminhao,Object.assign({id},r));
   if(a==="map"){window.open(routeOne(r).url,"_blank","noopener");return}
   if(a==="mapa"){verRotaNoMapa(Object.assign({id},r));return}
+  if(a==="st"&&b.dataset.v==="Cancelado")return pedeMotivo(id,r);
   if(a==="st")return ctxSave(id,{status:b.dataset.v,auto:false},"Status: "+b.dataset.v);
   if(a==="auto")return ctxSave(id,{status:"Agendado",auto:true},"Status automático pelo horário");
   if(a==="truck"){const c=r.caminhao==="Baú"?"Poliguindaste":"Baú";return ctxSave(id,{caminhao:c},"Passada para o "+c)}
   if(a==="clip"){ctxClose();clipSet(r);return}
-  if(a==="tomorrow"){if(!guard())return;const body=clean(r);delete body.serie;delete body.serieData;body.data=iso(addDays(parseIso(r.data),1));body.status="Agendado";body.auto=true;
+  if(a==="tomorrow"){if(!guard())return;const body=clean(r);delete body.motivoCancel;delete body.serie;delete body.serieData;body.data=iso(addDays(parseIso(r.data),1));body.status="Agendado";body.auto=true;
     const nid=newId(S.col);const sn=[snapDoc("rotas",nid)];if(await put("rotas",nid,body))offerUndo("Copiada para "+ddmm(parseIso(body.data)),sn);return}
   if(a==="delser"){if(!guard())return;const res=await endSeriesFrom(r.serie,r.serieData||r.data);if(res)offerUndo(res.msg,res.sn);return}
   if(a==="del"){if(!guard())return;let ok,sn;
@@ -5183,7 +5212,7 @@ $("#btnLogout").addEventListener("click",()=>{API.logout();location.reload()});
 /* ---------- atualização automática da tela ----------
    Ao abrir, confere se existe uma versão mais nova desta página no GitHub.
    Se existir, baixa e recarrega sozinha, sem precisar de Ctrl+Shift+R. */
-const VERSAO_TELA="9.37";
+const VERSAO_TELA="9.39";
 (async()=>{try{if(location.protocol!=="https:")return;
   const r=await fetch(location.pathname,{cache:"reload",credentials:"omit"});if(!r.ok)return;
   const m=(await r.text()).match(/const VERSAO_TELA="([^"]+)"/);
