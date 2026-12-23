@@ -175,6 +175,8 @@ button{cursor:pointer}
 .ev.short .m{display:inline;order:-1}
 .ev .flag{color:var(--danger);font-weight:700}
 .ev .rz{position:absolute;left:0;right:0;bottom:0;height:7px;cursor:ns-resize}
+.ev .rz.cima{bottom:auto;top:0}
+.ev.short .rz.cima{height:5px}
 .ev.dragging{opacity:.9;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:grabbing;z-index:60!important}
 .empty-hint{position:absolute;inset:auto 0 0 0;text-align:center;color:var(--muted);font-size:13px;padding:6px}
 
@@ -757,6 +759,9 @@ button,a,select,.lane,.dayhead,.kpi{touch-action:manipulation}
   .stop .sbtns button,.stop .sbtns a.smap,.resrow .rm{min-width:34px;min-height:36px}
   .shandle{padding:8px 4px}
   .ev .rz{height:16px}
+  .ev:not(.short){padding-top:9px}
+  .ev .rz.cima{height:13px}.ev.short .rz.cima{display:none}
+  .ev:not(.short) .rz.cima::after{bottom:auto;top:2px}
   .ev:not(.short) .rz::after{content:"";position:absolute;left:50%;bottom:4px;width:30px;height:4px;border-radius:2px;background:currentColor;opacity:.35;transform:translateX(-50%)}
   .choice button{min-height:38px}
 }
@@ -936,7 +941,7 @@ body.mapopen #scrim2{z-index:70}
 .kmin select{min-height:34px;font:inherit;font-size:13px;padding:2px 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
 .cdif{font-size:13px;font-weight:600;color:var(--muted)}.cdif:empty{display:none}
 .cdif.mais{color:#c4262e}.cdif.menos{color:#1b7f3b}.cdif.igual{color:#1b7f3b}
-.mrcusto{display:block;margin-top:4px;color:#6a1b9a}
+
 .mrm.mreal{color:var(--ink)}
 .mpdist{margin:6px 0 4px;padding:7px 9px;border-radius:8px;background:#f3eefa;border:1px solid #e1d4f3;font-size:12.5px;line-height:1.35;color:#202124}
 .mpdist .mdl{color:#5f6368}.mpdist .mdv{font-size:13.5px}.mpdist .mdm{color:#5f6368}
@@ -1152,7 +1157,7 @@ body.mapopen #scrim2{z-index:70}
       <div class="fld routelinkwrap"><a class="btn maproute" id="lnkRoute" target="_blank" rel="noopener"><svg class="pin" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 1.8C8 1.8 4.8 5 4.8 9c0 5.4 6.2 12.2 6.9 12.9.2.2.5.2.6 0 .7-.7 6.9-7.5 6.9-12.9 0-4-3.2-7.2-7.2-7.2z" fill="#EA4335"/><circle cx="12" cy="9" r="2.7" fill="#7d1a12"/></svg> Ver trajeto e tempo no Google Maps</a><button type="button" class="btn maproute nosso" id="btnRotaMapa" title="Abre o mapa da agenda com estas paradas desenhadas pelas ruas, com km e tempo de cada trecho">🗺️ Ver no nosso mapa</button><span class="hint" id="routeHint"></span><span class="fkm" id="fKm" aria-live="polite"></span></div>
       <div class="fld custobox" id="fCustoBox"><div class="custohd"><b>💰 Custo da rota</b><small id="fCustoTaxa"></small></div>
         <div class="custogrid">
-          <div class="cbox prev"><small>Previsto</small><b id="fCPrev">—</b><span id="fCPrevKm">km pelas ruas</span></div>
+          <div class="cbox prev"><small>Previsto</small><b id="fCPrev">R$ 0,00</b><span>aguardando o banco de dados</span></div>
           <div class="cbox real" id="fCRealBox"><small>Realizado</small><b id="fCReal">—</b><span class="kmin"><input id="fKmReal" type="text" inputmode="decimal" autocomplete="off" placeholder="km rodado" aria-label="Km rodado de verdade"> km · <select id="fKmFonte" aria-label="De onde veio o km rodado"><option>LW7</option><option>Hodômetro</option></select></span></div>
         </div><div class="cdif" id="fCDif" aria-live="polite"></div></div>
       <div class="fld resbox"><label><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 19H4.8a1.8 1.8 0 0 1-1.6-2.7L7.2 9.5"/><path d="M11 19h8.2a1.8 1.8 0 0 0 1.6-2.7l-1.3-2.1"/><path d="m14 16-3 3 3 3"/><path d="M8.3 13.6 7.2 9.5 3.1 10.6"/><path d="m9.3 5.8 1.1-1.9a1.8 1.8 0 0 1 3.1 0l3.9 6.8"/><path d="m13.4 9.6 4.1 1.1 1.1-4.1"/></svg> Tipos de resíduo <button type="button" class="infobtn" id="resInfo" title="O que é cada classe?">ⓘ Classes</button></label>
@@ -1231,7 +1236,7 @@ body.mapopen #scrim2{z-index:70}
       <div class="fld"><label for="pEnd">De onde os caminhões saem e para onde voltam</label><input id="pEnd" autocomplete="off" placeholder="Ex.: Rua Exemplo, 100, Contagem - MG"></div>
       <p class="hint" style="margin:0">A rota do dia no Google Maps começa e termina neste endereço. Se ficar vazio, o Maps parte de onde o celular estiver.</p>
       <div class="pcusto"><div class="fld"><label for="pCBau">Custo por km · Baú (R$)</label><input id="pCBau" inputmode="decimal" autocomplete="off" placeholder="7,00"></div><div class="fld"><label for="pCPoli">Custo por km · Poli (R$)</label><input id="pCPoli" inputmode="decimal" autocomplete="off" placeholder="7,45"></div></div>
-      <p class="hint" style="margin:0">Usado no custo previsto (km pelas ruas) e no realizado (km rodado do LW7 ou do hodômetro).</p>
+      <p class="hint" style="margin:0">Usado no custo realizado (km rodado do LW7 ou do hodômetro). O custo previsto fica em 0 até o banco de dados ficar pronto.</p>
       <div class="fld"><label for="pTT">Chave da TomTom para o trânsito (opcional, grátis)</label><input id="pTT" autocomplete="off" spellcheck="false" placeholder="Cole aqui a chave"></div>
       <p class="hint" style="margin:0">Crie a conta grátis em developer.tomtom.com (não pede cartão), copie a "API Key" e cole aqui. Depois ligue em Mapa › camadas › 🚦 Trânsito agora.</p>
       <div class="actions"><div class="spacer"></div><button type="button" class="btn ghost" id="pCancel">Cancelar</button><button type="submit" class="btn primary">Salvar</button></div>
@@ -1423,7 +1428,7 @@ body.mapopen #scrim2{z-index:70}
           <li>Clique em <b>Salvar</b>. Se o endereço, resíduo ou motorista for novo, a agenda pergunta se você quer guardar nos Cadastros.</li></ol></details>
         <details><summary><b>3</b> Usar a agenda no dia a dia</summary><ol>
           <li>Escolha a visão: <b>Semana</b>, <b>Dia</b> ou <b>Lista</b>. Use <b>Hoje</b>, ‹ › ou a data para navegar.</li>
-          <li><b>Mudar horário:</b> no computador, arraste o card; para esticar, puxe a borda de baixo. No celular, <b>segure o dedo</b> no card até ele ficar tracejado e arraste; para esticar, segure a <b>barrinha de baixo</b>.</li>
+          <li><b>Mudar horário:</b> no computador, arraste o card; para esticar, puxe a borda de baixo (muda o fim) ou a de cima (muda o início). No celular, <b>segure o dedo</b> no card até ele ficar tracejado e arraste; para esticar, segure a <b>barrinha de cima</b> ou a <b>de baixo</b>. Card muito curto só tem a de baixo.</li>
           <li><b>Menu da rota:</b> botão direito (computador) ou segurar o dedo e soltar (celular). Nele você muda status, horário e caminhão, duplica, copia para o dia seguinte, <b>copia para colar em outro dia</b> (aparece uma barra embaixo: escolha o dia e clique em Colar, ou clique num horário vazio da agenda), manda no WhatsApp, abre o trajeto ou exclui.</li>
           <li><b>Status:</b> fica automático pelo horário (Agendado → Em rota → Concluído). Você pode marcar manualmente. <b>Cancelado</b> fica em vermelho e continua salvo; para tirar de vez, use Excluir. Ao cancelar, dá para escrever o <b>motivo</b>: ele aparece no card, na lista, na busca e no Excel da agenda.</li>
           <li>O <b>alfinete vermelho</b> abre no Google Maps o deslocamento entre uma rota e a próxima. O alfinete no nome do caminhão abre a rota do dia inteira.</li>
@@ -1835,7 +1840,8 @@ const CUSTO_KM_PADRAO={"Baú":7,"Poliguindaste":7.45};
 const camK=t=>t==="Poliguindaste"?"Poliguindaste":"Baú";
 function custoKm(t){const c=(typeof S!=="undefined"&&S.cfg&&S.cfg.custoKm)||{};const v=+c[camK(t)];return v>0?v:CUSTO_KM_PADRAO[camK(t)]}
 const custoDe=(km,t)=>(+km||0)*custoKm(t);
-const kmNum=v=>{const n=parseFloat(String(v==null?"":v).replace(/\s/g,"").replace(",","."));return n>0&&n<5000?Math.round(n*10)/10:0};
+/* digitado: "1.250" e "1.250,5" são mil duzentos e cinquenta (ponto de milhar); "12.3" continua 12,3 */
+const kmNum=v=>{let t=String(v==null?"":v).replace(/\s/g,"");if(typeof v!=="number"&&(/^\d{1,3}(\.\d{3})+(,\d*)?$/.test(t)))t=t.replace(/\./g,"");const n=parseFloat(t.replace(",","."));return n>0&&n<5000?Math.round(n*10)/10:0};
 const truckCls=k=>k==="Poliguindaste"?"poli":"bau";
 function clockStatus(r){
   const now=new Date();const td=iso(now);const nm=now.getHours()*60+now.getMinutes();
@@ -2202,7 +2208,7 @@ function evHtml(it,hs,pin){
     (r.motorista?' <span class="chip">'+esc(r.motorista)+'</span>':'')+
     (r.anexos&&r.anexos.length?' <span class="chip" title="Anexos">'+ic("clip")+' '+r.anexos.length+'</span>':'')+
     (pin?'<a class="gpin wide" target="_blank" rel="noopener" href="'+esc(pin.url)+'" title="'+esc(pin.tip)+'" aria-label="Ver deslocamento no Google Maps">'+PIN_S+'<span>Deslocamento</span></a>':'')+
-    '<span class="rz" data-rz="1"></span></div>';
+    '<span class="rz cima" data-rz="ini"></span><span class="rz" data-rz="fim"></span></div>';
 }
 function renderList(wd){
   let h="";const today=iso(new Date());let any=false;
@@ -2576,7 +2582,7 @@ $("#mEnd").addEventListener("click",async()=>{
 $("#mWa").addEventListener("click",()=>{if(!E)return;const f=formData();if(!f.data)return;
   const it=E.kind==="new"?null:Object.assign({id:E.id},f);openWA(f.data,f.caminhao,it)});
 $("#btnRotaMapa").addEventListener("click",()=>{const r=formRota();if(!r.paradas.length){toast("Coloque as paradas do trajeto primeiro");return}verRotaNoMapa(r)});
-$("#mDup").addEventListener("click",()=>{E={kind:"new",anexos:(E&&E.anexos||[]).slice(),newUploads:(E&&E.newUploads||[]).slice()};$("#mTitle").textContent="Nova rota (cópia)";$("#fAuto").checked=true;$("#fMotCanc").value="";fillRec(null,$("#fData").value);applyMode();$("#fData").focus();toast("Ajuste a data e salve a cópia")});
+$("#mDup").addEventListener("click",()=>{E={kind:"new",anexos:(E&&E.anexos||[]).slice(),newUploads:(E&&E.newUploads||[]).slice()};$("#mTitle").textContent="Nova rota (cópia)";$("#fAuto").checked=true;$("#fMotCanc").value="";$("#fKmReal").value="";fillRec(null,$("#fData").value);applyMode();$("#fData").focus();toast("Ajuste a data e salve a cópia")});
 function openPatio(){$("#pEnd").value=S.patio;const ck=(S.cfg&&S.cfg.custoKm)||{};$("#pCBau").value=mpFmt(ck["Baú"]||CUSTO_KM_PADRAO["Baú"]);$("#pCPoli").value=mpFmt(ck.Poliguindaste||CUSTO_KM_PADRAO.Poliguindaste);$("#pTT").value=ttChave();$("#scrim2").classList.add("open");$("#scrim2").setAttribute("aria-hidden","false");setTimeout(()=>$("#pEnd").focus(),30)}
 function closePatio(){$("#scrim2").classList.remove("open");$("#scrim2").setAttribute("aria-hidden","true")}
 $("#pClose").addEventListener("click",closePatio);$("#pCancel").addEventListener("click",closePatio);
@@ -2786,8 +2792,10 @@ function matchQ(r,q){
   if(ts.length){const t=campoTxt(r,q.campo);if(!ts.every(x=>t.includes(x)))return false}
   return true;
 }
-function hl(txt,q){let h=esc(txt);const ts=String(q&&q.texto||"").split(/\s+/).filter(x=>x.length>1);
-  ts.forEach(t=>{try{h=h.replace(new RegExp("("+esc(t).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"),"<mark>$1</mark>")}catch(e){}});return h}
+function hl(txt,q){const t0=String(txt==null?"":txt);const ts=String(q&&q.texto||"").split(/\s+/).filter(x=>x.length>1).sort((a,b)=>b.length-a.length);if(!ts.length)return esc(t0);
+  /* 9.40: marca tudo de uma vez no texto original; termo por termo, a 2ª palavra mexia na marcação da 1ª */
+  let re;try{re=new RegExp("("+ts.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi")}catch(e){return esc(t0)}
+  return t0.split(re).map((x,i)=>i%2?"<mark>"+esc(x)+"</mark>":esc(x)).join("")}
 function resRowS(id,r,q){const es=eff(r);const d=parseIso(r.data);
   const tags=[[(r.residuos||[]).length,"recycle",resText(r.residuos||[])],[stopsOf(r).length,"pin",trail(r)],[r.mtr,"file","MTR "+r.mtr],[r.motorista,"user",r.motorista],[(r.anexos||[]).length,"clip",String((r.anexos||[]).length)]]
     .filter(x=>x[0]).map(x=>'<span class="tg">'+(x[1]==="pin"?PIN_S:ic(x[1]))+' '+hl(x[2],q)+'</span>').join("");
@@ -3193,7 +3201,9 @@ function fhRoutes(){const tk=picked("#fhTruck"),mot=$("#fhMot").value;
 function fhBuild(reset){
   const rs=fhRoutes();const dias=[...new Set(rs.map(r=>r.data))].sort();
   if(reset){$("#fhDias").value=dias.length;const mot0=$("#fhMot").value.trim();FH.tpl=mot0?"CPF: \nNome do Banco: \nNome Completo: "+mot0+"\nDados para o pix: ":"";const g=fhPagGuardado();$("#fhPag").value=g||FH.tpl;$("#fhPagSt").textContent=g?"✓ Dados guardados no cadastro de "+mot0:(mot0?"Preencha uma vez: ficam guardados para as próximas semanas.":"")}
-  $("#fhDiasHint").textContent=dias.length+" dia(s) com rota nesta semana";
+  /* 9.40: o mesmo motorista escrito de outro jeito não entra na conta sozinho, mas a tela avisa */
+  const motF=$("#fhMot").value,tkF=picked("#fhTruck");const outros=motF?FH.rotas.filter(r=>active(r)&&r.caminhao===tkF&&r.motorista&&norm(r.motorista)!==norm(motF)&&mesmaPessoa(r.motorista,motF)):[];
+  $("#fhDiasHint").textContent=dias.length+" dia(s) com rota nesta semana"+(outros.length?" · ⚠ não entraram "+outros.length+" rota(s) com nome parecido: "+[...new Set(outros.map(r=>r.motorista))].join(", ")+". Se for a mesma pessoa, acerte o nome em Cadastros → Motoristas.":"");
   const nd=Math.max(0,parseInt($("#fhDias").value,10)||0),val=parseFloat($("#fhValor").value)||0,ex=fhExtras();
   const tot=nd*val+ex.reduce((a,x)=>a+x.valor,0);$("#fhTot").innerHTML="Total: <b>"+brl(tot)+"</b>";
   const tk=picked("#fhTruck");const d0=dias[0]||FH.week,d1=dias[dias.length-1]||iso(addDays(parseIso(FH.week),4));
@@ -3621,7 +3631,7 @@ async function mpRotas(semAjuste){if(!MP.map)return;const LL=mpL();MP.rotas.clea
       const via=r.coords.length>1?r.coords:j.pts.map(p=>[p.lat,p.lng]);MP.rotas.removeLayer(j.ln);
       LL.polyline(via,{color:"#ffffff",weight:8,opacity:.85,lineJoin:"round",interactive:false,className:"rtb-dia-"+ttCls(j.t)}).addTo(MP.rotas);LL.polyline(via,{color:j.cor,weight:5,opacity:.95,lineJoin:"round",interactive:false,className:"rtb-dia-"+ttCls(j.t)}).addTo(MP.rotas);
       MP.ruas[j.t]={km:r.km,min:r.min,n:j.pts.length,nomes:j.pts.map(p=>p.nome)};
-      const sp=[...res.querySelectorAll("[data-mpkm]")].find(x=>x.dataset.mpkm===j.t);if(sp)sp.innerHTML=' · <b>'+mpFmt(r.km)+' km</b> · '+fmtMin(r.min)+' dirigindo · previsto <b>'+brl(custoDe(r.km,j.t))+'</b>'}
+      const sp=[...res.querySelectorAll("[data-mpkm]")].find(x=>x.dataset.mpkm===j.t);if(sp)sp.innerHTML=' · <b>'+mpFmt(r.km)+' km</b> · '+fmtMin(r.min)+' dirigindo'}
     catch(e){if(seqR!==MP.rotasSeq)return;erro=rrErro(e);if(/Code\.gs|cota/.test(erro))break}}
     if(seqR!==MP.rotasSeq)return;const nt=$("#mpRuasNota");if(nt)nt.textContent=erro?erro+" Por enquanto, linhas retas (tracejadas) na ordem das paradas.":"Caminho pelas ruas calculado pelo Google (sem o trânsito do momento)."})();
   if(semAjuste)return;
@@ -3731,8 +3741,7 @@ async function mpDistFill(l){if(!l||!temCoord(l)||!mpDistBox(l._id))return;
     catch(e){const b=mpDistBox(l._id);const kr=kmEst(de,l);if(b)b.querySelector(".mdv").textContent="Em linha reta: "+mpFmt(Math.round((kr||0)*10)/10)+" km (o caminho pelas ruas não respondeu agora)";if(med)mpMedidaDesenha(null,de,l);return}}
   const b=mpDistBox(l._id);if(!b)return;
   b.innerHTML='<div class="mdl">'+(med?'📏 De <b>'+esc(nomeDe)+'</b> até aqui':'🏠 Do Galpão até aqui')+'</div><div class="mdv"><b>'+mpFmt(r.km)+' km</b> · '+fmtMin(r.min)+' dirigindo</div>'+
-    '<div class="mdc"><span><i style="background:#2e8b3e"></i>Baú <b>'+brl(custoDe(r.km,"Baú"))+'</b></span><span><i style="background:#1f6fc5"></i>Poli <b>'+brl(custoDe(r.km,"Poliguindaste"))+'</b></span></div>'+
-    (med?'':'<div class="mdx">Só a ida. Ida e volta: '+mpFmt(Math.round(r.km*20)/10)+' km · Baú '+brl(custoDe(r.km*2,"Baú"))+' · Poli '+brl(custoDe(r.km*2,"Poliguindaste"))+'</div>');
+    (med?'':'<div class="mdx">Só a ida. Ida e volta: '+mpFmt(Math.round(r.km*20)/10)+' km</div>');
   if(med)mpMedidaDesenha(r,de,l);
   if(ttChave()){const bx=mpDistBox(l._id);if(!bx)return;const tt=document.createElement("div");tt.className="mdt";tt.textContent="🚦 Calculando o trânsito de agora…";bx.appendChild(tt);
     try{const rotas=await ttRota([{lat:+de.lat,lng:+de.lng},{lat:+l.lat,lng:+l.lng}],med?2:0);const p=rotas[0],at=Math.round(p.atraso/60);
@@ -3750,7 +3759,7 @@ function mpMedidaDesenha(r,de,l){if(!MP.map)return;const LL=mpL();if(!MP.medidaL
   const via=r&&r.coords&&r.coords.length>1?r.coords:[[+de.lat,+de.lng],[+l.lat,+l.lng]];
   LL.polyline(via,{color:"#ffffff",weight:9,opacity:.9,lineJoin:"round",interactive:false,className:"rtb-med"}).addTo(MP.medidaL);
   LL.polyline(via,{color:"#e65100",weight:5,opacity:.95,lineJoin:"round",dashArray:r?null:"8 8",interactive:false,className:"rtb-med"}).addTo(MP.medidaL);
-  const ban=$("#mpMedeBan");ban.querySelector("span").textContent=r?" → "+l.nome+": "+mpFmt(r.km)+" km · "+fmtMin(r.min)+" · Baú "+brl(custoDe(r.km,"Baú"))+" · Poli "+brl(custoDe(r.km,"Poliguindaste")):" → "+l.nome}
+  const ban=$("#mpMedeBan");ban.querySelector("span").textContent=r?" → "+l.nome+": "+mpFmt(r.km)+" km · "+fmtMin(r.min):" → "+l.nome}
 /* ---------- 9.32: trânsito agora (TomTom, grátis com chave) e mapa ao vivo do Waze ---------- */
 const ttChave=()=>String((S.cfg&&S.cfg.tomtomKey)||"").trim();
 function mpTrfAplica(){const on=MPB.trf&&!!ttChave();const bt=$("#mpCamMenu [data-trf=\"tt\"]");if(bt)bt.setAttribute("aria-checked",String(!!on));
@@ -3954,7 +3963,7 @@ function mrRender(){const box=$("#mrPane");if(!box)return;const n=MR.p.length;co
         '<div class="mrrow"><span class="mrn">'+(i+1)+'</span><div class="mrtx"><div class="mrt1"><select class="mrtipo" data-i="'+i+'" aria-label="Tipo da parada '+(i+1)+'">'+TIPOS.map(t=>'<option'+(t===p.tipo?' selected':'')+'>'+t+'</option>').join("")+'</select><b>'+esc(p.nome)+'</b></div>'+
         (p.end&&p.end!==p.nome?'<small>'+esc(p.end)+'</small>':'')+((eta||sc)?'<small class="mreta">'+eta+(sc?' ⚠ sem posição: fica fora do caminho':'')+'</small>':'')+'</div>'+
         '<span class="mrbt"><button type="button" data-mr="up" data-i="'+i+'" title="Subir" aria-label="Subir"'+(i?'':' disabled')+'>↑</button><button type="button" data-mr="dn" data-i="'+i+'" title="Descer" aria-label="Descer"'+(i<n-1?'':' disabled')+'>↓</button><button type="button" data-mr="rm" data-i="'+i+'" title="Tirar da rota" aria-label="Tirar da rota">✕</button></span></div></li>'}).join("")+'</ol>';
-    h+='<div class="mrsum">'+(r?'<b>'+mpFmt(r.km)+' km</b> · '+fmtMin(r.min)+' dirigindo'+(E2.fim?' · fim previsto <b>'+E2.fim+'</b>':'')+'<span class="mrcusto">💰 Custo previsto <b>'+brl(custoDe(r.km,MR.cam))+'</b> <small>('+(MR.cam==="Poliguindaste"?"Poli":"Baú")+' · '+brl(custoKm(MR.cam))+'/km)</small></span><span class="ttslot" id="mrTT">'+(MR.tt&&MR.tt.k===MR.resKey?(MR.tt.rotas?ttPainel("monta",{titulo:"Se sair agora, com trânsito",paradas:true}):MR.tt.h):'')+'</span><small>Pelas ruas, calculado pelo Google (sem o trânsito do momento).</small>'
+    h+='<div class="mrsum">'+(r?'<b>'+mpFmt(r.km)+' km</b> · '+fmtMin(r.min)+' dirigindo'+(E2.fim?' · fim previsto <b>'+E2.fim+'</b>':'')+'<span class="ttslot" id="mrTT">'+(MR.tt&&MR.tt.k===MR.resKey?(MR.tt.rotas?ttPainel("monta",{titulo:"Se sair agora, com trânsito",paradas:true}):MR.tt.h):'')+'</span><small>Pelas ruas, calculado pelo Google (sem o trânsito do momento).</small>'
       :MR.calc?'Calculando o caminho pelas ruas…':MR.msg?'<span class="mrerr">'+esc(MR.msg)+'</span>':'Adicione pelo menos 2 paradas com posição no mapa.')+'</div>';
     h+='<div class="mracts"><button type="button" class="btn sm" data-mr="otim" title="Mantém Saída, Descarte e Retorno no lugar e reorganiza as coletas entre eles">⚡ Otimizar ordem</button><button type="button" class="btn sm" data-mr="galpao">➕ Galpão</button><button type="button" class="btn sm" data-mr="gm">Abrir no Google Maps</button><button type="button" class="btn sm" data-mr="julia">✨ Perguntar à Júlia</button><button type="button" class="btn sm primary" data-mr="criar">Criar rota na agenda</button></div>'}
   if(MR.antes)h+='<div class="mrundo"><button type="button" data-mr="desfaz">↶ Voltar à rota anterior</button></div>';
@@ -3998,19 +4007,13 @@ function formKmAgenda(f){clearTimeout(FKM.t);const el=$("#fKm");if(!el)return;
       FKM.km=r.km;FKM.key=key;FKM.calc=false;
       FKM.linha="🛣️ Pelas ruas: "+mpFmt(r.km)+" km · "+fmtMin(r.min)+" dirigindo"+(sem?" (sem "+sem+" parada(s) que não estão no mapa)":"");custoRender()}
     catch(e){if(seq===FKM.seq){FKM.calc=false;FKM.km=null;FKM.linha="";el.textContent=/Code\.gs/.test(rrErro(e))?"":rrErro(e);custoRender()}}},900)}
-/* custo previsto (km pelas ruas × R$/km) e realizado (km rodado do LW7 ou do hodômetro × R$/km) */
+/* 9.40: só o custo realizado (km rodado do LW7 ou do hodômetro × R$/km). O previsto fica em 0 até o banco de dados ficar pronto */
 function custoRender(){if(!E||!$("#fCustoBox"))return;const t=camK(picked("#fTruck"));const tx=custoKm(t);const sm=seriesMode();
   $("#fCustoTaxa").textContent=(t==="Poliguindaste"?"Poli":"Baú")+" · "+brl(tx)+" por km";
-  const kp=FKM.km,kr=sm?0:kmNum($("#fKmReal").value);
-  $("#fCPrev").textContent=kp?brl(kp*tx):"—";
-  $("#fCPrevKm").textContent=kp?mpFmt(kp)+" km pelas ruas":FKM.calc?"calculando…":"precisa de 2 paradas no mapa";
+  const kr=sm?0:kmNum($("#fKmReal").value);
   $("#fCRealBox").hidden=sm;$("#fCReal").textContent=kr?brl(kr*tx):"—";
-  const d=$("#fCDif");d.className="cdif";d.textContent="";
-  if(kp&&kr){const dk=Math.round((kr-kp)*10)/10,p=Math.round((kr-kp)/kp*100);
-    if(Math.abs(dk)<0.1){d.textContent="✓ Realizado igual ao previsto";d.classList.add("igual")}
-    else{d.textContent=(dk>0?"▲ ":"▼ ")+mpFmt(Math.abs(dk))+" km "+(dk>0?"a mais":"a menos")+" que o previsto ("+(p>0?"+":"")+p+"%) · "+(dk>0?"+ ":"− ")+brl(Math.abs(dk*tx));d.classList.add(dk>0?"mais":"menos")}}
-  else if(!sm&&!kr&&E.item&&E.item.data&&E.item.data<=iso(new Date()))d.textContent="Para ter o realizado, digite o km rodado (relatório do LW7 ou hodômetro).";
-  const el=$("#fKm");if(el&&FKM.linha)el.textContent=FKM.linha+(kp?" · previsto "+brl(kp*tx):"")+(kr?" · realizado "+brl(kr*tx):"")}
+  const d=$("#fCDif");d.className="cdif";d.textContent=!sm&&!kr&&E.item&&E.item.data&&E.item.data<=iso(new Date())?"Para ter o realizado, digite o km rodado (relatório do LW7 ou hodômetro).":"";
+  const el=$("#fKm");if(el&&FKM.linha)el.textContent=FKM.linha}
 $("#fKmReal").addEventListener("input",custoRender);
 async function verRotaNoMapa(r){const st=stopsOf(r).filter(p=>p.local||p.endereco);if(!st.length){toast("Esta rota não tem paradas");return}
   await abrirMapa();if(!MP.map)return;
@@ -4119,15 +4122,24 @@ const PLAN_PARC={"Baú":"Trevo 3/4","Poliguindaste":"Trevo"};
    A cópia começa na coluna B. A coluna A (Uso Matheus) não é tocada; na K vai a mesma conta da planilha, para a fórmula não ser apagada. */
 const PLAN_COLS=["Cliente","Fornecedor","Grupo de Serviço","Resíduo","Tamanho do Equipamento","Quantidade","Unidade de Medida","Valor Custo Previsto (R$)","Valor Custo Realizado (R$)","Valor Final (R$)","Data Chegada","Data Saída","Nº MTR","OBSERVAÇÃO"];
 const PLAN_VF="=@I:I-@J:J";
-/* "12m³" → Tamanho; "2 caçambas de 5m³" → Tamanho 5m³, Quantidade 2, Unidade; "1200 litros" → 1200 Litros; texto livre fica na Quantidade */
+/* "12m³" → Tamanho; "2 caçambas de 5m³" → Tamanho 5m³, Quantidade 2, Unidade; "20 bombonas de 70 litros" → Tamanho 70 L, Quantidade 20, Unidade;
+   "1200 litros" → 1200 Litros; texto livre fica na Quantidade. Números vão no padrão do Excel em português ("1.5" viraria a data 01/05) */
+const planNum=n=>/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(n)?n.replace(/\./g,""):n.replace(".",",");
 function planQtd(q){const o={tam:"",qtd:"",un:""};let s=String(q||"").replace(/\s+/g," ").trim();if(!s)return o;
-  const tm=s.match(/(\d+(?:[.,]\d+)?)\s*(m³|m3|mts?|metros?(?: c[uú]bicos?)?)(?![a-zà-ú0-9])/i);
-  if(tm){o.tam=tm[1].replace(".",",")+"m³";s=(s.slice(0,tm.index)+s.slice(tm.index+tm[0].length)).replace(/\s*\b(de|com|x)\s*$/i,"").replace(/^\s*(de|com|x)\b\s*/i,"").trim()}
+  const N="(\\d+(?:\\.\\d{3})*(?:[.,]\\d+)?)";
+  const tm=s.match(new RegExp(N+"\\s*(m³|m3|mts?|m|metros?(?: c[uú]bicos?)?)(?![a-zà-ú0-9³])","i"));
+  if(tm){o.tam=planNum(tm[1])+"m³";s=(s.slice(0,tm.index)+s.slice(tm.index+tm[0].length)).replace(/\s*\b(de|com|x)\s*$/i,"").replace(/^\s*(de|com|x)\b\s*/i,"").trim()}
+  else{const v=s.match(new RegExp("^(\\d+\\s*[a-zà-ú]{4,}|[a-zà-ú]{4,})\\s*(?:de|com|x)?\\s*"+N+"\\s*(l|lt|lts|litros?)\\.?$","i"));
+    if(v&&!/quilo|kilo|tonelada|litro/i.test(v[1])){o.tam=planNum(v[2])+" L";s=v[1]}}
   if(!s)return o;
-  const m=s.match(/^(\d+(?:[.,]\d+)?)\s*([a-zà-ú.]+(?: [a-zà-ú]+)?)?$/i);
-  if(m){o.qtd=m[1];const u=norm(m[2]||"").replace(/\.$/,"");o.un=!u?"":/^(kg|kgs|quilos?|kilos?)$/.test(u)?"Kg":/^(t|ton|tons|toneladas?)$/.test(u)?"Tonelada":/^(l|lt|lts|litros?)$/.test(u)?"Litros":"Unidade"}
+  if(o.tam&&/^(ca[cç]amba|bombona|tambor|container|cont[eê]iner)$/i.test(s))s="1 "+s;
+  const m=s.match(new RegExp("^"+N+"\\s*([a-zà-ú.]+(?: [a-zà-ú]+)?)?$","i"));
+  if(m){o.qtd=planNum(m[1]);const u=norm(m[2]||"").replace(/\.$/,"");o.un=!u?"":/^(kg|kgs|quilos?|kilos?)$/.test(u)?"Kg":/^(t|ton|tons|toneladas?)$/.test(u)?"Tonelada":/^(l|lt|lts|litros?)$/.test(u)?"Litros":"Unidade"}
   else o.qtd=s;
   return o}
+/* 9.40: Realizado = km rodado × R$/km, dividido entre as linhas da rota (a soma das linhas dá o custo da rota); sem km lançado fica em branco */
+function planReal(r,n){const km=kmNum(r.kmReal);if(!km)return Array(n).fill("");const c=Math.round(custoDe(km,camK(r.caminhao))*100),b=Math.floor(c/n);
+  return Array.from({length:n},(_,i)=>((b+(i<c-b*n?1:0))/100).toFixed(2).replace(".",","))}
 /* card com 2+ clientes ("Snef/Delrey"): cada um vira a sua linha; o nome vem do cadastro de Clientes quando dá para saber qual é */
 function planClientes(r){const ps=partesDestino(r.cliente);if(ps.length<2)return[String(r.cliente||"").trim()];
   const cad=[...S.clientes.values()].map(x=>x.nome).filter(Boolean);
@@ -4156,9 +4168,10 @@ function planLinhas(r){const res=(r.residuos||[]).length?r.residuos:[{tipo:"",qt
   const ls=res.map((x,i)=>({x,i,c:ci(x,i)}));
   if(multi)cls.forEach((c,j)=>{if(!ls.some(l=>l.c===j))ls.push({x:{tipo:"",qtd:""},i:-1,c:j})});
   ls.sort((a,b)=>a.c-b.c);
-  return ls.map(({x,i,c})=>{const q=planQtd(x.qtd);
+  const real=planReal(r,ls.length);
+  return ls.map(({x,i,c},n)=>{const q=planQtd(x.qtd);
     const m=i>=0&&mt.length===res.length?mt[i]:(multi&&mt.length===cls.length?mt[c]:mt.join(" / "));
-    return[multi?cls[c]:(r.cliente||""),parc,sv,x.tipo||"",q.tam,q.qtd,q.un,"","",PLAN_VF,dt,dt,m,obs]})}
+    return[multi?cls[c]:(r.cliente||""),parc,sv,x.tipo||"",q.tam,q.qtd,q.un,"0",real[n],PLAN_VF,dt,dt,m,obs]})}
 async function planListar(){const desde=planDesde(),hoje=iso(new Date());if(desde>hoje)return[];
   const g=await rotasPeriodo(desde,hoje);await planCarregar();
   return rotasComRepeticoes(g,desde,hoje).filter(([,r])=>eff(r)==="Concluído").map(([id,r])=>({id,r,k:planChave(id,r),m:planMarca(id,r)}))}
@@ -4182,13 +4195,13 @@ function planRender(){const L=(PL.L||[]).filter(x=>PL.mostrar||!x.m).sort((a,b)=
       (semC?'<span class="plwarn">sem cliente</span>':'')+(sem?'<span class="plwarn">sem resíduo</span>':'')+(semM?'<span class="plwarn">sem MTR</span>':'')+est+
       (x.m?'':'<button type="button" class="btn sm" data-plum="'+esc(x.k)+'" title="Copia só as linhas desta rota">'+ic("copy")+' Copiar só esta</button>')+'<button type="button" class="btn sm ghost" data-plopen="'+esc(x.id)+'">Abrir rota</button>'+
       (x.m?'<button type="button" class="btn sm ghost" data-plvolta="'+esc(x.k)+'">Voltar para pendente</button>':'<button type="button" class="btn sm ghost" data-plign="'+esc(x.k)+'" title="Ex.: borracharia, oficina, serviço interno">Não vai para a planilha</button>')+'</div>'+
-      '<div class="plwrap"><table class="pltab"><thead><tr>'+["Cliente","Fornecedor","Grupo de Serviço","Resíduo","Tamanho","Qtd","Unidade","Data","Nº MTR","Observação"].map(c=>'<th>'+c+'</th>').join("")+'</tr></thead><tbody>'+
-      ln.map(l=>'<tr>'+[l[0],l[1],l[2],l[3],l[4],l[5],l[6],l[10],l[12],l[13]].map(v=>'<td'+(v?'':' class="vz"')+'>'+(v?esc(v):'—')+'</td>').join("")+'</tr>').join("")+'</tbody></table></div></div>'});
+      '<div class="plwrap"><table class="pltab"><thead><tr>'+["Cliente","Fornecedor","Grupo de Serviço","Resíduo","Tamanho","Qtd","Unidade","Previsto","Realizado","Data","Nº MTR","Observação"].map(c=>'<th>'+c+'</th>').join("")+'</tr></thead><tbody>'+
+      ln.map(l=>'<tr>'+[l[0],l[1],l[2],l[3],l[4],l[5],l[6],l[7],l[8],l[10],l[12],l[13]].map(v=>'<td'+(v?'':' class="vz"')+'>'+(v?esc(v):'—')+'</td>').join("")+'</tr>').join("")+'</tbody></table></div></div>'});
   const nsel=L.filter(x=>PL.sel.has(x.k)).length,nlin=L.filter(x=>PL.sel.has(x.k)).reduce((n,x)=>n+planLinhas(x.r).length,0);
-  h+='<div class="pldica" id="plDica"'+(PL.copiados?'':' hidden')+'><b>Copiado!</b> No Excel, aba <b>Logística</b>: clique na coluna <b>B (Cliente)</b> da primeira linha vazia e aperte <b>Ctrl + V</b>. A coluna A (Uso Matheus) fica como está e a K (Valor Final) recebe a mesma conta da planilha. Conferiu que colou? Clique em <b>Marcar como lançadas</b>.</div>';
+  h+='<div class="pldica" id="plDica"'+(PL.copiados?'':' hidden')+'><b>Copiado!</b> No Excel, aba <b>Logística</b>: clique na coluna <b>B (Cliente)</b> da primeira linha vazia (sem filtro ligado) e aperte <b>Ctrl + V</b>. A coluna A (Uso Matheus) fica como está e a K (Valor Final) recebe a mesma conta da planilha. Conferiu que colou? Clique em <b>Marcar como lançadas</b>.</div>';
   h+='<div class="plfoot"><button type="button" class="btn primary" id="plCopiar"'+(nsel?'':' disabled')+'>'+ic("copy")+' Copiar '+nlin+' linha'+(nlin===1?'':'s')+' ('+nsel+' rota'+(nsel===1?'':'s')+')</button>'+
     '<button type="button" class="btn" id="plMarcar"'+(PL.copiados&&PL.copiados.length?'':' disabled')+'>✓ Marcar como lançadas</button>'+
-    '<span class="hint">Fornecedor: Baú = “Trevo 3/4”, Poli = “Trevo”. Uma linha por resíduo e por cliente. Tamanho, Quantidade e Unidade saem da quantidade do resíduo (ex.: “12m³”, “2 tambores”). Custos ficam em branco. Corrija resíduo/MTR na própria rota antes de copiar.</span></div>';
+    '<span class="hint">Fornecedor: Baú = “Trevo 3/4”, Poli = “Trevo”. Uma linha por resíduo e por cliente. Tamanho, Quantidade e Unidade saem da quantidade do resíduo (ex.: “12m³”, “2 tambores”). Previsto vai como 0. Realizado = km rodado × R$/km (dividido entre as linhas da rota); sem km lançado, fica em branco. Corrija resíduo/MTR na própria rota antes de copiar.</span></div>';
   $("#planBody").innerHTML=h}
 async function planGravar(k,r,obj){const body=Object.assign({data:r.data,contrato:r.cliente||"",caminhao:r.caminhao||"",em:new Date().toISOString(),ign:false},obj||{});
   await S.db.collection("planilha").doc(k).set(body);PL.map.set(k,body)}
@@ -4201,8 +4214,9 @@ $("#planBody").addEventListener("click",async e=>{const b=e.target.closest("butt
   if(b.id==="plTodas"){const V=(PL.L||[]).filter(x=>PL.mostrar||!x.m);const todas=V.every(x=>PL.sel.has(x.k));V.forEach(x=>todas?PL.sel.delete(x.k):PL.sel.add(x.k));PL.copiados=null;planRender();return}
   if(b.dataset.plum){PL.sel=new Set([b.dataset.plum]);}
   if(b.id==="plCopiar"||b.dataset.plum){const L=(PL.L||[]).filter(x=>PL.sel.has(x.k)&&(PL.mostrar||!x.m)).sort((a,c)=>(a.r.data+a.r.caminhao+a.r.ini).localeCompare(c.r.data+c.r.caminhao+c.r.ini));
-    /* texto que começa com = + - @ viraria fórmula no Excel (ex.: "- levar bags"): ganha um espaço na frente. Só a coluna K vai como fórmula. */
-    const tsv=L.flatMap(x=>planLinhas(x.r)).map(l=>l.map((v,j)=>{v=String(v).replace(/[\t\r\n]+/g," ");return j!==9&&/^[=+\-@]/.test(v)?" "+v:v}).join("\t")).join("\r\n");
+    /* texto que começa com = + - @ viraria fórmula no Excel (ex.: "- levar bags"): ganha um espaço na frente. Só a coluna K vai como fórmula.
+       Aspas no começo da célula fariam o Excel juntar as células seguintes numa só: vão no formato que ele entende. */
+    const tsv=L.flatMap(x=>planLinhas(x.r)).map(l=>l.map((v,j)=>{v=String(v).replace(/[\t\r\n]+/g," ");return j===9?v:/^[=+\-@]/.test(v)?" "+v:/^"/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join("\t")).join("\r\n");
     try{await navigator.clipboard.writeText(tsv)}catch(x){const t=document.createElement("textarea");t.value=tsv;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}
     PL.copiados=L.map(x=>x.k);planRender();toast(L.flatMap(x=>planLinhas(x.r)).length+" linha(s) copiada(s)");return}
   if(b.id==="plMarcar"){if(!guard()||!PL.copiados)return;b.disabled=true;b.textContent="Marcando…";let n=0;
@@ -4340,7 +4354,7 @@ async function jfCalcula(P,a){const r=await rotaRuasTudo(P.map(p=>({lat:p.lat,ln
   let t=toMin(String(a.saida||MR.saida||"07:20"));if(!isFinite(t))t=440;const serv=+a.minutos_parada>=0?+a.minutos_parada:(+MR.serv>=0?+MR.serv:30);
   const L=P.map((p,i)=>{if(!i)return{n:1,parada:jfTxt(p),sai:hm(t)};const pe=r.pernas[i-1]||{km:0,min:0};t+=+pe.min||0;const chega=hm(t);if(MR_SERV(p.tipo))t+=serv;
     return{n:i+1,parada:jfTxt(p),trecho_km:pe.km,trecho_min:pe.min,chega,sai:hm(t)}});
-  return{paradas:L,total_km:r.km,total_min_dirigindo:Math.round(r.min),fim_previsto:L[L.length-1].chega,saida:L[0].sai,minutos_parado_por_servico:serv,custo_previsto:{"Baú":brl(custoDe(r.km,"Baú")),"Poliguindaste":brl(custoDe(r.km,"Poliguindaste"))},fonte:"Google, pelas ruas"}}
+  return{paradas:L,total_km:r.km,total_min_dirigindo:Math.round(r.min),fim_previsto:L[L.length-1].chega,saida:L[0].sai,minutos_parado_por_servico:serv,custo_previsto:"ainda não disponível (depende de um banco de dados em montagem): não informe nem estime valores",fonte:"Google, pelas ruas"}}
 async function jfTrajeto(a){const R=jfResolve(a.paradas);
   if(R.ok.length<2)return jfAvisos(R,{erro:"Preciso de pelo menos 2 lugares do cadastro com posição no mapa. Use os nomes exatos de ENDEREÇOS CADASTRADOS."});
   return jfAvisos(R,await jfCalcula(R.ok,a))}
@@ -4655,7 +4669,7 @@ $("#cBody").addEventListener("click",async e=>{const b=e.target.closest("[data-j
     catch(x){b.disabled=false;writeErr(x)}}});
 function confirmaTexto(top){if(top.dataset.cpfok==="1")return true;top.dataset.cpfok="1";toast("Parece ter um CPF no texto. Tire antes de salvar (o texto vai para o Google). Se não for CPF, clique em Salvar de novo.");return false}
 /* ---------- copiar uma rota e colar em outro dia ---------- */
-function clipBody(r){const b=clean(r);["serie","serieData","id","virtual","excluidas","freq","inicio","motivoCancel"].forEach(k=>delete b[k]);b.status="Agendado";b.auto=true;delete b.atualizado;return b}
+function clipBody(r){const b=clean(r);["serie","serieData","id","virtual","excluidas","freq","inicio","motivoCancel","kmReal","kmFonte","kmPrev"].forEach(k=>delete b[k]);b.status="Agendado";b.auto=true;delete b.atualizado;return b}
 function clipSet(r){S.clip=clipBody(r);try{localStorage.setItem("agendaClip",JSON.stringify(S.clip))}catch(e){}clipShow();toast("Rota copiada. Escolha o dia na barra de baixo ou clique num horário vazio da agenda.")}
 function clipClear(){S.clip=null;try{localStorage.removeItem("agendaClip")}catch(e){}clipShow()}
 function clipShow(){const b=$("#clipBar");if(!b)return;const c=S.clip;document.body.classList.toggle("colando",!!c);if(!c){b.classList.remove("show");b.innerHTML="";return}
@@ -4763,7 +4777,7 @@ async function ctxSave(id,changes,msg){
   if(r.serie&&S.series.has(r.serie)&&("ini" in changes||"caminhao" in changes)){
     const sc=await askScope(r,Object.assign({ini:r.ini,fim:r.fim},changes));if(!sc){render();return}
     if(sc==="all"){await applyToSeries(r,changes,id,msg);return}}
-  if(r.virtual){const rid=newId(S.col);sn=[snapDoc("rotas",rid),snapDoc("series",r.serie)];ok=await saveOccurrence(r,body,rid)}
+  if(r.virtual){const rid=ovId(r.serie,r.serieData);sn=[snapDoc("rotas",rid),snapDoc("series",r.serie)];ok=await saveOccurrence(r,body,rid)}
   else{sn=[snapDoc("rotas",id)];ok=await put("rotas",id,body)}
   if(ok)offerUndo(msg,sn);
 }
@@ -4786,7 +4800,7 @@ document.addEventListener("click",async e=>{
   if(a==="auto")return ctxSave(id,{status:"Agendado",auto:true},"Status automático pelo horário");
   if(a==="truck"){const c=r.caminhao==="Baú"?"Poliguindaste":"Baú";return ctxSave(id,{caminhao:c},"Passada para o "+c)}
   if(a==="clip"){ctxClose();clipSet(r);return}
-  if(a==="tomorrow"){if(!guard())return;const body=clean(r);delete body.motivoCancel;delete body.serie;delete body.serieData;body.data=iso(addDays(parseIso(r.data),1));body.status="Agendado";body.auto=true;
+  if(a==="tomorrow"){if(!guard())return;const body=clean(r);["motivoCancel","kmReal","kmFonte","kmPrev"].forEach(k=>delete body[k]);delete body.serie;delete body.serieData;body.data=iso(addDays(parseIso(r.data),1));body.status="Agendado";body.auto=true;
     const nid=newId(S.col);const sn=[snapDoc("rotas",nid)];if(await put("rotas",nid,body))offerUndo("Copiada para "+ddmm(parseIso(body.data)),sn);return}
   if(a==="delser"){if(!guard())return;const res=await endSeriesFrom(r.serie,r.serieData||r.data);if(res)offerUndo(res.msg,res.sn);return}
   if(a==="del"){if(!guard())return;let ok,sn;
@@ -5127,7 +5141,7 @@ cal.addEventListener("pointerdown",e=>{
   const ev=e.target.closest(".ev");const lane=e.target.closest(".lane");if(!lane)return;
   if(!ev){drag={type:"new",lane,y0:e.clientY};return}
   const r=S.items.get(ev.dataset.id);if(!r)return;
-  drag={type:e.target.dataset.rz?"resize":"move",ev,id:ev.dataset.id,r,x0:e.clientX,y0:e.clientY,started:false,
+  drag={type:e.target.dataset.rz?"resize":"move",cima:e.target.dataset.rz==="ini",ev,id:ev.dataset.id,r,x0:e.clientX,y0:e.clientY,started:false,
     grab:e.clientY-ev.getBoundingClientRect().top,ini:toMin(r.ini),fim:toMin(r.fim),lane,touch:e.pointerType!=="mouse",armed:e.pointerType==="mouse"};
   if(drag.touch){const dd=drag;dd.timer=setTimeout(()=>{if(drag===dd){dd.armed=true;ev.classList.add("armed");try{navigator.vibrate&&navigator.vibrate(25)}catch(x){}}},450)}
   else ev.setPointerCapture(e.pointerId);
@@ -5139,7 +5153,11 @@ cal.addEventListener("pointermove",e=>{
   if(!drag.started){if(Math.abs(e.clientX-drag.x0)+Math.abs(e.clientY-drag.y0)<5)return;if(S.readOnly)return;drag.started=true;S.dragging=true;drag.ev.classList.add("dragging")}
   const dur=drag.fim-drag.ini;
   if(drag.type==="resize"){
-    const rect=drag.lane.getBoundingClientRect();let end=snap(S.hs+(e.clientY-rect.top)/HOUR*60);end=Math.max(drag.ini+15,Math.min(24*60,end));
+    const rect=drag.lane.getBoundingClientRect();
+    /* 9.43: borda de cima muda o início; o fim fica parado */
+    if(drag.cima){let st=snap(S.hs+(e.clientY-rect.top)/HOUR*60);st=Math.min(drag.fim-15,Math.max(0,st));drag.newIni=st;
+      drag.ev.style.top=((st-S.hs)/60*HOUR)+"px";drag.ev.style.height=((drag.fim-st)/60*HOUR-2)+"px";const m=drag.ev.querySelector(".m");if(m)m.textContent=toHM(st)+"–"+toHM(drag.fim);return}
+    let end=snap(S.hs+(e.clientY-rect.top)/HOUR*60);end=Math.max(drag.ini+15,Math.min(24*60,end));
     drag.newFim=end;drag.ev.style.height=((end-drag.ini)/60*HOUR-2)+"px";
     const m=drag.ev.querySelector(".m");if(m)m.textContent=toHM(drag.ini)+"–"+toHM(end);return;
   }
@@ -5166,14 +5184,14 @@ cal.addEventListener("pointerup",async e=>{
   if(d.target)d.target.classList.remove("drop");
   if(!d.started){if(d.touch&&d.armed)ctxOpen(d.id,0,0,true);else openForm(d.id);return}
   const r=Object.assign({},d.r);
-  if(d.type==="resize"){if(d.newFim==null)return render();r.fim=toHM(d.newFim)}
+  if(d.type==="resize"){if(d.cima){if(d.newIni==null)return render();r.ini=toHM(d.newIni)}else{if(d.newFim==null)return render();r.fim=toHM(d.newFim)}}
   else{const tl=d.target||d.lane;const ni=d.newIni==null?d.ini:d.newIni;const dur=d.fim-d.ini;r.ini=toHM(ni);r.fim=toHM(ni+dur);r.data=tl.dataset.day;r.caminhao=tl.dataset.truck}
   if(r.ini===d.r.ini&&r.fim===d.r.fim&&r.data===d.r.data&&r.caminhao===d.r.caminhao)return render();
   let ok,sn;
   if(d.r.serie&&S.series.has(d.r.serie)&&r.data===d.r.data){
     const sc=await askScope(d.r,{ini:r.ini,fim:r.fim,caminhao:r.caminhao});if(!sc){render();return}
     if(sc==="all"){await applyToSeries(d.r,{ini:r.ini,fim:r.fim,caminhao:r.caminhao},d.id,(r.caminhao!==d.r.caminhao?"Passada para o "+r.caminhao+" ":"")+r.ini+"–"+r.fim);return}}
-  if(d.r.virtual){const rid=newId(S.col);sn=[snapDoc("rotas",rid),snapDoc("series",d.r.serie)];ok=await saveOccurrence(d.r,r,rid)}
+  if(d.r.virtual){const rid=ovId(d.r.serie,d.r.serieData);sn=[snapDoc("rotas",rid),snapDoc("series",d.r.serie)];ok=await saveOccurrence(d.r,r,rid)}
   else{sn=[snapDoc("rotas",d.id)];ok=await put("rotas",d.id,r)}
   if(ok){const c=conflictsOf(d.id,r).length;offerUndo(c?"⚠ Rota movida, mas há conflito de horário":(d.r.serie?"Só este dia foi alterado: ":"Rota atualizada: ")+r.caminhao+" "+ddmm(parseIso(r.data))+" "+r.ini+"–"+r.fim,sn)}
 });
@@ -5212,7 +5230,7 @@ $("#btnLogout").addEventListener("click",()=>{API.logout();location.reload()});
 /* ---------- atualização automática da tela ----------
    Ao abrir, confere se existe uma versão mais nova desta página no GitHub.
    Se existir, baixa e recarrega sozinha, sem precisar de Ctrl+Shift+R. */
-const VERSAO_TELA="9.39";
+const VERSAO_TELA="9.43";
 (async()=>{try{if(location.protocol!=="https:")return;
   const r=await fetch(location.pathname,{cache:"reload",credentials:"omit"});if(!r.ok)return;
   const m=(await r.text()).match(/const VERSAO_TELA="([^"]+)"/);
