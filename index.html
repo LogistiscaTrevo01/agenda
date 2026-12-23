@@ -5143,10 +5143,12 @@ cal.addEventListener("pointerdown",e=>{
   const r=S.items.get(ev.dataset.id);if(!r)return;
   drag={type:e.target.dataset.rz?"resize":"move",cima:e.target.dataset.rz==="ini",ev,id:ev.dataset.id,r,x0:e.clientX,y0:e.clientY,started:false,
     grab:e.clientY-ev.getBoundingClientRect().top,ini:toMin(r.ini),fim:toMin(r.fim),lane,touch:e.pointerType!=="mouse",armed:e.pointerType==="mouse"};
+  /* distância entre o dedo/mouse e a linha exata do horário: sem isso a borda pularia alguns minutos ao ser agarrada */
+  if(drag.type==="resize")drag.off=e.clientY-(lane.getBoundingClientRect().top+((drag.cima?drag.ini:drag.fim)-S.hs)/60*HOUR);
   if(drag.touch){const dd=drag;dd.timer=setTimeout(()=>{if(drag===dd){dd.armed=true;ev.classList.add("armed");try{navigator.vibrate&&navigator.vibrate(25)}catch(x){}}},450)}
   else ev.setPointerCapture(e.pointerId);
 });
-const snap=m=>Math.round(m/15)*15;
+const snap=m=>Math.round(m/5)*5; // 9.44: de 5 em 5 minutos
 cal.addEventListener("pointermove",e=>{
   if(!drag||drag.type==="new")return;
   if(drag.touch&&!drag.armed){if(Math.abs(e.clientX-drag.x0)+Math.abs(e.clientY-drag.y0)>8){clearTimeout(drag.timer);drag=null}return}
@@ -5155,9 +5157,9 @@ cal.addEventListener("pointermove",e=>{
   if(drag.type==="resize"){
     const rect=drag.lane.getBoundingClientRect();
     /* 9.43: borda de cima muda o início; o fim fica parado */
-    if(drag.cima){let st=snap(S.hs+(e.clientY-rect.top)/HOUR*60);st=Math.min(drag.fim-15,Math.max(0,st));drag.newIni=st;
+    if(drag.cima){let st=snap(S.hs+(e.clientY-drag.off-rect.top)/HOUR*60);st=Math.min(drag.fim-15,Math.max(0,st));drag.newIni=st;
       drag.ev.style.top=((st-S.hs)/60*HOUR)+"px";drag.ev.style.height=((drag.fim-st)/60*HOUR-2)+"px";const m=drag.ev.querySelector(".m");if(m)m.textContent=toHM(st)+"–"+toHM(drag.fim);return}
-    let end=snap(S.hs+(e.clientY-rect.top)/HOUR*60);end=Math.max(drag.ini+15,Math.min(24*60,end));
+    let end=snap(S.hs+(e.clientY-drag.off-rect.top)/HOUR*60);end=Math.max(drag.ini+15,Math.min(23*60+55,end));
     drag.newFim=end;drag.ev.style.height=((end-drag.ini)/60*HOUR-2)+"px";
     const m=drag.ev.querySelector(".m");if(m)m.textContent=toHM(drag.ini)+"–"+toHM(end);return;
   }
@@ -5165,7 +5167,7 @@ cal.addEventListener("pointermove",e=>{
   const lane=under&&under.closest(".lane");
   if(lane&&lane!==drag.target){if(drag.target)drag.target.classList.remove("drop");drag.target=lane;lane.classList.add("drop")}
   const tl=drag.target||drag.lane;const rect=tl.getBoundingClientRect();
-  let st=snap(S.hs+(e.clientY-drag.grab-rect.top)/HOUR*60);st=Math.max(0,Math.min(24*60-dur,st));
+  let st=snap(S.hs+(e.clientY-drag.grab-rect.top)/HOUR*60);st=Math.max(0,Math.min(23*60+55-dur,st));
   drag.newIni=st;
   if(drag.ev.parentElement!==tl)tl.appendChild(drag.ev);
   drag.ev.style.top=((st-S.hs)/60*HOUR)+"px";drag.ev.style.left="2px";drag.ev.style.width="calc(100% - 4px)";
@@ -5230,7 +5232,7 @@ $("#btnLogout").addEventListener("click",()=>{API.logout();location.reload()});
 /* ---------- atualização automática da tela ----------
    Ao abrir, confere se existe uma versão mais nova desta página no GitHub.
    Se existir, baixa e recarrega sozinha, sem precisar de Ctrl+Shift+R. */
-const VERSAO_TELA="9.43";
+const VERSAO_TELA="9.44";
 (async()=>{try{if(location.protocol!=="https:")return;
   const r=await fetch(location.pathname,{cache:"reload",credentials:"omit"});if(!r.ok)return;
   const m=(await r.text()).match(/const VERSAO_TELA="([^"]+)"/);
